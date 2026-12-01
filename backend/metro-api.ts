@@ -6,7 +6,7 @@ import { sessionTemplateActions, handleSessionTemplateAction } from "./session-t
 import { syncRows } from "./sync-actions.ts";
 import { offlineOperation } from "./offline-actions.ts";
 import { accountActions, handleAccountAction } from "./account-actions.ts";
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { playerStatisticsActions, handlePlayerStatisticsAction } from "./player-statistics-actions.ts";
 import { inboxActions, handleInboxAction } from "./inbox-actions.ts";
 import { weeklyTrainingActions, handleWeeklyTrainingAction } from "./weekly-training-actions.ts";

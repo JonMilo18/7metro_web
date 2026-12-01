@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 // metro-api verifies the session and team membership before calling this handler.
 export async function updatePlayer(

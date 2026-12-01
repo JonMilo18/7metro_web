@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 export const accountActions = new Set(["account_get", "account_update", "account_delete_preview", "account_delete"]);
 

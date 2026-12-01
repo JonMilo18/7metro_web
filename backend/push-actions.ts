@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 export const pushActions = new Set(["push_status", "push_save", "push_remove", "push_test", "push_resolve"]);
 export function allowedPushEndpoint(value: unknown): boolean {
   if (typeof value !== "string" || value.length > 2048) return false;

@@ -4,7 +4,7 @@
 
 `backend/migrations` da migrazioen iturri bertsionatu nagusia. `npm run check:backend`
 komandoak Deno mota-egiaztapena eta `deno.lock` izoztua egiaztatzen ditu. APIak
-Supabase JS 2.120.0 erabiltzen du; push-langileak Postgres 4.2.0 eta web-push 4.0.0.
+Supabase JS 2.120.0 npm erregistrotik erabiltzen du (CDN bidezko berreraiketarik gabe); push-langileak Postgres 4.2.0 eta web-push 4.0.0.
 
 `npm run deploy:backend` komandoak proiektu honetako `metro_deployments` erregistroa
 kontsultatzen du, migrazio berriak aplikatzen ditu eta bi Edge Functions-ak hedatzen

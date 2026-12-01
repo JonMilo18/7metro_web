@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 export async function checkAuthRateLimit(supabase: SupabaseClient, username: string, action: string,
   request: Request | undefined, respond: (status: number, body: unknown) => Response): Promise<Response | null> {
