@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 // Invoked only after metro-api has authenticated the session.
 export async function searchFriendUsers(

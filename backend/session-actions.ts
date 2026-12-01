@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { offlineOperation } from "./offline-actions.ts";
 
 type JsonResponse = (status: number, body: unknown) => Response;

@@ -1,0 +1,9 @@
+{
+  "name": "7metro-backend",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "postgres": "4.2.0",
+    "web-push": "4.0.0"
+  }
+}

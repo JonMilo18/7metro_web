@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { allowedPushEndpoint } from "./push-actions.ts";
 type Job = { id: number; lease: string; notification_id: number; kind: string; target: Record<string, unknown>; endpoint: string; p256dh: string; auth: string; language: string; binding: string };
 type Vapid = { publicKey: string; privateKey: string; subject: string };
@@ -17,7 +16,7 @@ export function pushPayload(job: Job): Record<string, unknown> {
     notification_id: job.notification_id, binding: job.binding,
     tag: "7metro:" + kind + ":" + String(job.target.event_id || job.target.id || job.notification_id) };
 }
-export async function handlePushWorker(request: Request, supabase: SupabaseClient, vapid: Vapid, secret: string,
+export async function handlePushWorker(request: Request, supabase: { rpc: (name: string, args: any) => Promise<any> }, vapid: Vapid, secret: string,
   generateRequestDetails: (subscription: unknown, payload: string, options: unknown) => { endpoint: string; headers: Record<string, string>; body: Uint8Array },
   fetcher: typeof fetch = fetch): Promise<Response> {
   const response = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });

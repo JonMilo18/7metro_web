@@ -37,30 +37,30 @@ async function pushSave(subscription, preferences) {
 async function pushRefresh() {
   if (!token || pushState.busy) { pushRender(); return; }
   if (pushState.refreshing) return pushState.refreshing;
-  var epoch = pushState.epoch, sessionToken = token;
+  var epoch = pushState.epoch, sessionToken = sessionIdentity();
   var run = (async function () {
     try {
       var result = await request({ action: "push_status", device_secret: pushDeviceSecret() });
-      if (epoch !== pushState.epoch || token !== sessionToken) return;
+      if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) return;
       pushState.configured = result.configured; pushState.publicKey = result.public_key;
       pushState.active = false; pushState.message = "";
       if (pushSupported()) {
         var registration = await pushRegistration(), subscription = await registration.pushManager.getSubscription();
-        if (epoch !== pushState.epoch || token !== sessionToken) return;
+        if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) return;
         if (result.registered && subscription && Notification.permission === "granted") {
           if (result.endpoint !== subscription.endpoint || result.language !== I18n.language()) {
             var saved = await pushSave(subscription, result.preferences); result.binding = saved.binding;
           }
-          if (epoch !== pushState.epoch || token !== sessionToken) return;
+          if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) return;
           await pushMessage(registration, "7METRO_PUSH_BIND", result.binding);
-          if (epoch !== pushState.epoch || token !== sessionToken) { await pushMessage(registration, "7METRO_PUSH_CLEAR", result.binding).catch(function () {}); return; }
+          if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) { await pushMessage(registration, "7METRO_PUSH_CLEAR", result.binding).catch(function () {}); return; }
           pushState.preferences = result.preferences; pushState.binding = result.binding; pushState.subscription = subscription; pushState.active = true;
         } else {
           await pushMessage(registration, "7METRO_PUSH_CLEAR").catch(function () {});
           if (subscription) await subscription.unsubscribe();
         }
       }
-    } catch (error) { if (epoch === pushState.epoch && token === sessionToken) pushState.message = error.message; }
+    } catch (error) { if (epoch === pushState.epoch && sessionIdentity() === sessionToken) pushState.message = error.message; }
     finally { if (epoch === pushState.epoch) pushRender(); }
   })();
   pushState.refreshing = run;
@@ -73,7 +73,7 @@ async function pushEnable() {
   try { permissionPromise = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission(); }
   catch (error) { pushState.message = error.message; pushRender(); return; }
   pushState.busy = true; pushState.message = ""; pushRender();
-  var subscription = null, registered = false, epoch = pushState.epoch, sessionToken = token;
+  var subscription = null, registered = false, epoch = pushState.epoch, sessionToken = sessionIdentity();
   try {
     if (await permissionPromise !== "granted") throw new Error(t("Ez da jakinarazpenak jasotzeko baimenik eman"));
     var registration = await pushRegistration();
@@ -85,16 +85,16 @@ async function pushEnable() {
     var previous = await registration.pushManager.getSubscription(); if (previous) await previous.unsubscribe();
     var key = pushState.publicKey.replace(/-/g, "+").replace(/_/g, "/");
     subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(key), function (c) { return c.charCodeAt(0); }) });
-    if (epoch !== pushState.epoch || token !== sessionToken) { await subscription.unsubscribe(); return; }
+    if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) { await subscription.unsubscribe(); return; }
     var result = await pushSave(subscription, pushState.preferences); registered = true;
-    if (epoch !== pushState.epoch || token !== sessionToken) { await subscription.unsubscribe(); return; }
+    if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) { await subscription.unsubscribe(); return; }
     await pushMessage(registration, "7METRO_PUSH_BIND", result.binding);
-    if (epoch !== pushState.epoch || token !== sessionToken) { await pushMessage(registration, "7METRO_PUSH_CLEAR", result.binding).catch(function () {}); await subscription.unsubscribe(); return; }
+    if (epoch !== pushState.epoch || sessionIdentity() !== sessionToken) { await pushMessage(registration, "7METRO_PUSH_CLEAR", result.binding).catch(function () {}); await subscription.unsubscribe(); return; }
     pushState.binding = result.binding; pushState.subscription = subscription; pushState.active = true;
     pushState.message = t("Jakinarazpenak aktibatu dira");
   } catch (error) {
     if (subscription) await subscription.unsubscribe().catch(function () {});
-    if (registered && token === sessionToken) await request({ action: "push_remove", device_secret: pushDeviceSecret() }).catch(function () {});
+    if (registered && sessionIdentity() === sessionToken) await request({ action: "push_remove", device_secret: pushDeviceSecret() }).catch(function () {});
     if (epoch === pushState.epoch) { pushState.active = false; pushState.message = error.message; }
   } finally { if (epoch === pushState.epoch) { pushState.busy = false; pushRender(); } }
 }
@@ -126,21 +126,21 @@ function pushReset() {
   pushStopLocal(binding, subscription, pushState.epoch).catch(function () {}); $("portal-friend-requests").innerHTML = ""; pushRender();
 }
 async function pushPlayerFriends() {
-  var sessionToken = token, sequence = ++pushState.friendSequence; if (!sessionToken) return;
+  var sessionToken = sessionIdentity(), sequence = ++pushState.friendSequence; if (!sessionToken) return;
   $("portal-friend-requests").innerHTML = portalEmpty("Kargatzen…");
   try {
-    var result = await request({ action: "friends_list" }); if (token !== sessionToken || sequence !== pushState.friendSequence) return;
+    var result = await request({ action: "friends_list" }); if (sessionIdentity() !== sessionToken || sequence !== pushState.friendSequence) return;
     $("portal-friend-requests").innerHTML = result.incoming.length ? result.incoming.map(function (row) {
       return '<div class="portal-roster-row"><strong>' + esc(row.username) + '</strong><div class="portal-inline-actions"><button class="btn" type="button" data-player-friend-answer="friend_accept" data-request-id="' + Number(row.id) + '">' + esc(t("Onartu")) + '</button><button class="btn secondary" type="button" data-player-friend-answer="friend_reject" data-request-id="' + Number(row.id) + '">' + esc(t("Baztertu")) + '</button></div></div>';
     }).join("") : portalEmpty("Ez dago sarrerako eskaerarik.");
-  } catch (error) { if (token === sessionToken && sequence === pushState.friendSequence) $("portal-friend-requests").textContent = error.message; }
+  } catch (error) { if (sessionIdentity() === sessionToken && sequence === pushState.friendSequence) $("portal-friend-requests").textContent = error.message; }
 }
 async function pushNavigate(result, sessionToken) {
   var target = result.target;
-  if (token !== sessionToken) return;
+  if (sessionIdentity() !== sessionToken) return;
   if (target.mode === "player") {
     var boot = await request({ action: "portal_bootstrap" });
-    if (token !== sessionToken) return;
+    if (sessionIdentity() !== sessionToken) return;
     if (!boot.links.some(function (link) { return Number(link.player_id) === Number(target.player_id); })) throw new Error(t("Jakinarazpena ez dago erabilgarri"));
     portalState.playerId = Number(target.player_id); portalSetMode("player"); await portalShow(boot);
     if (result.kind === "notices") portalSetTab("notices");
@@ -166,12 +166,12 @@ async function pushOpen(id) {
   pushState.pending = id;
   var pendingUrl = new URL(location.href); pendingUrl.searchParams.set("notification", String(id)); history.replaceState(null, "", pendingUrl);
   if (!token) return;
-  var sessionToken = token;
+  var sessionToken = sessionIdentity();
   try {
     var result = await request({ action: "push_resolve", id: id });
-    if (token !== sessionToken) return;
+    if (sessionIdentity() !== sessionToken) return;
     await pushNavigate(result, sessionToken);
-    if (token !== sessionToken) return;
+    if (sessionIdentity() !== sessionToken) return;
     if (window.InboxUI) window.InboxUI.refresh();
     pushState.pending = 0;
     var url = new URL(location.href); url.searchParams.delete("notification"); history.replaceState(null, "", url);

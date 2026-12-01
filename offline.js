@@ -60,9 +60,9 @@
       var record = await get(await authKey(token));
       if (record && record.profile && record.profile.izena === userName) user = record.profile;
       else if (navigator.onLine) {
-        var sessionToken = token;
+        var sessionToken = sessionIdentity();
         var account = await withNetworkTimeout(function (signal) { return requestImpl({ action: "account_get" }, false, signal); });
-        if (token === sessionToken && account.user) {
+        if (sessionIdentity() === sessionToken && account.user) {
           user = account.user; userName = user.izena;
           saveLocal("7metro-username", userName);
           await rememberIdentity(token, user);
@@ -73,7 +73,7 @@
   function readKey(payload, id) { return "cache:" + id + ":" + JSON.stringify(payload); }
 
   async function perform(payload, anonymous, send) {
-    var id = owner(), sessionToken = token;
+    var id = owner(), sessionToken = sessionIdentity();
     if (!anonymous && id && writes.includes(payload.action)) {
       var body = clone(payload), entries;
       try { entries = await pending(id); }
@@ -117,7 +117,7 @@
     try {
       var response = !anonymous && reads.includes(payload.action) ? await withNetworkTimeout(send) : await send();
       if (response.token && response.user) await rememberIdentity(response.token, response.user).catch(function () {});
-      if (id && !anonymous && reads.includes(payload.action) && token === sessionToken) {
+      if (id && !anonymous && reads.includes(payload.action) && sessionIdentity() === sessionToken) {
         await put({ key: readKey(payload, id), owner: id, type: "cache", value: response, updated: Date.now() }).catch(function () {});
       }
       if (!anonymous) unavailable = false;
@@ -208,12 +208,12 @@
   async function drain() {
     if (syncing || activeWrites || !navigator.onLine || !token || !owner()) return;
     syncing = true;
-    var id = owner(), sessionToken = token, completed = 0;
+    var id = owner(), sessionToken = sessionIdentity(), completed = 0;
     try {
       var jobs = (await pending(id)).filter(function (record) { return !record.blocked; })
         .sort(function (a, b) { return a.created - b.created; });
       for (var job of jobs) {
-        if (token !== sessionToken || owner() !== id || !navigator.onLine) break;
+        if (sessionIdentity() !== sessionToken || owner() !== id || !navigator.onLine) break;
         try {
           var result = await withNetworkTimeout(function (signal) { return requestImpl(job.payload, false, signal); });
           unavailable = false;
@@ -224,7 +224,7 @@
           job.error = error.message; job.blocked = true; await put(job);
         }
       }
-      if (completed && token === sessionToken && owner() === id) {
+      if (completed && sessionIdentity() === sessionToken && owner() === id) {
         notify(t("Gordetzeko zain zeuden datuak sinkronizatu dira"), "success");
         if (teamId && !document.body.classList.contains("player-mode")) await refreshAll();
       }
@@ -236,13 +236,13 @@
     return drain();
   }
   async function renderStatus() {
-    var sequence = ++renderSequence, id = owner(), sessionToken = token;
+    var sequence = ++renderSequence, id = owner(), sessionToken = sessionIdentity();
     var banner = document.getElementById("offline-status");
     if (!banner) return;
     if (!token || document.getElementById("v-login").classList.contains("on")) { banner.hidden = true; return; }
     var jobs = [];
     if (owner()) jobs = await pending(owner()).catch(function () { return []; });
-    if (sequence !== renderSequence || token !== sessionToken || owner() !== id) return;
+    if (sequence !== renderSequence || sessionIdentity() !== sessionToken || owner() !== id) return;
     banner.hidden = !disconnected() && !jobs.length && !storageError;
     $("offline-status-text").textContent = storageError ? t("Ezin da gailuan gorde. Ez itxi aplikazioa aldaketak zerbitzarian gorde arte.") :
       disconnected() ? t("Konexiorik gabe. Gailuan gordetzen ari da.") : t("Gordetzeak sinkronizatzeko zain");

@@ -6,7 +6,7 @@ vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../mat
 const payload={id:20,emaitza_geurea:25,emaitza_aurkaria:24,stats:[]};
 function database(exists=true){
  const calls=[];
- return {calls,from(table){
+ return {calls,rpc:async(name,args)=>{calls.push({rpc:name,args});return{data:{ok:true,id:20}};},from(table){
   const call={table,filters:[]};calls.push(call);
   const chain={select(){return chain},update(row){call.update=row;return chain},delete(){call.delete=true;return chain},eq(key,value){call.filters.push([key,value]);return chain},maybeSingle:async()=>({data:exists?{id_partida:20}:null}),then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};
   return chain;
@@ -15,11 +15,11 @@ function database(exists=true){
 const respond=(status,body)=>({status,body});
 test('match venue changes are scoped to the team and preserve scores and detailed shot records',async()=>{
  for(const venue of ['Etxean','Kanpoan',undefined]){
-  const db=database();const result=await context.update({...payload,...(venue===undefined?{}:{lekua:venue})},db,7,respond);
+  const db=database();const result=await context.update({...payload,...(venue===undefined?{}:{lekua:venue})},db,7,respond,9);
   assert.equal(result.status,200);
-  const update=db.calls.find(c=>c.update);
-  assert.deepEqual(JSON.parse(JSON.stringify(update.filters)),[['id_partida',20],['id_taldea',7]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(update.update)),{emaitza_geurea:25,emaitza_aurkaria:24,...(venue===undefined?{}:{lekua:venue})});
+  const update=db.calls.find(c=>c.rpc);
+  assert.equal(update.rpc,'save_team_match');assert.equal(update.args.p_user,9);assert.equal(update.args.p_team,7);assert.equal(update.args.p_match,20);
+  assert.deepEqual(JSON.parse(JSON.stringify(update.args.p_score)),{emaitza_geurea:25,emaitza_aurkaria:24,...(venue===undefined?{}:{lekua:venue})});
   assert(!db.calls.some(c=>c.table==='partidu_jaurtiketak'),'Venue edits must preserve detailed shot locations');
  }
 });

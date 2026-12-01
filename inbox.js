@@ -40,12 +40,12 @@
   }
 
   function current(epoch, sessionToken) {
-    return state.epoch === epoch && token === sessionToken && Boolean(token);
+    return state.epoch === epoch && sessionIdentity() === sessionToken && Boolean(token);
   }
 
   async function refresh(more) {
     if (!token || state.loading) return;
-    var epoch = state.epoch, sessionToken = token;
+    var epoch = state.epoch, sessionToken = sessionIdentity();
     var list = $("inbox-dialog").open;
     var payload = { action: list ? "inbox_list" : "inbox_count" };
     if (more && state.items.length) payload.before = state.items[state.items.length - 1].id;
@@ -74,7 +74,7 @@
 
   async function openItem(id) {
     if (state.busy || state.loading) return;
-    var epoch = state.epoch, sessionToken = token;
+    var epoch = state.epoch, sessionToken = sessionIdentity();
     state.busy = true;
     render();
     try {
@@ -123,7 +123,7 @@
     });
     $("inbox-read-all").addEventListener("click", async function () {
       if (state.busy || state.loading) return;
-      var epoch = state.epoch, sessionToken = token;
+      var epoch = state.epoch, sessionToken = sessionIdentity();
       state.busy = true;
       render();
       try {

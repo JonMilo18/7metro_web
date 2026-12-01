@@ -1,9 +1,12 @@
+import { sessionDeviceActions, handleSessionDevice } from "./session-devices.ts";
+import { readBoundedJson, RequestFailure, auditedActions } from "./request-security.ts";
+import { securedTeamActions, securedTrainingActions, handleTeamSecurity } from "./team-security-actions.ts";
 import { exerciseEditActions, handleExerciseEdit } from "./exercise-actions.ts";
 import { sessionTemplateActions, handleSessionTemplateAction } from "./session-template-actions.ts";
 import { syncRows } from "./sync-actions.ts";
 import { offlineOperation } from "./offline-actions.ts";
 import { accountActions, handleAccountAction } from "./account-actions.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { playerStatisticsActions, handlePlayerStatisticsAction } from "./player-statistics-actions.ts";
 import { inboxActions, handleInboxAction } from "./inbox-actions.ts";
 import { weeklyTrainingActions, handleWeeklyTrainingAction } from "./weekly-training-actions.ts";
@@ -65,7 +68,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-7metro-session",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Expose-Headers": "Retry-After",
+  "Access-Control-Expose-Headers": "Retry-After, X-Request-ID",
   "Content-Type": "application/json; charset=utf-8",
 };
 
@@ -77,36 +80,36 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 async function isTeamMember(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any>,
   teamId: unknown,
   userId: number,
 ): Promise<boolean> {
   const id = Number(teamId);
   if (!Number.isSafeInteger(id) || id < 1) return false;
-  const { data, error } = await supabase.from("team_memberships")
-    .select("team_id").eq("team_id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await supabase.rpc("team_permission", { p_user: userId, p_team: id });
   if (error) throw error;
-  return Boolean(data);
+  return data === true;
 }
 
 async function allForTeam(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any>,
   table: string,
   teamId: number,
 ): Promise<{ data: Record<string, unknown>[]; error: string | null }> {
   const rows: Record<string, unknown>[] = [];
-  for (let from = 0; ; from += 500) {
+  for (let from = 0; ; from += 100) {
     const { data, error } = await supabase.from(table).select("*")
-      .eq("id_taldea", teamId).range(from, from + 499);
+      .eq("id_taldea", teamId).range(from, from + 99);
     if (error) return { data: [], error: `Ezin izan dira ${table} datuak kargatu` };
     rows.push(...(data ?? []) as Record<string, unknown>[]);
-    if (!data || data.length < 500) break;
+    if (rows.length > 5000 || JSON.stringify(rows).length > 4000000) throw new RequestFailure(413, "Erabili orrikatutako datu-karga");
+    if (!data || data.length < 100) break;
   }
   return { data: rows, error: null };
 }
 
 async function allForIds(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any>,
   table: string,
   column: string,
   ids: number[],
@@ -114,19 +117,20 @@ async function allForIds(
   const rows: Record<string, unknown>[] = [];
   for (let start = 0; start < ids.length; start += 100) {
     const batch = ids.slice(start, start + 100);
-    for (let from = 0; ; from += 500) {
+    for (let from = 0; ; from += 100) {
       const { data, error } = await supabase.from(table).select("*")
-        .in(column, batch).range(from, from + 499);
+        .in(column, batch).range(from, from + 99);
       if (error) return { data: [], error: `Ezin izan dira ${table} datuak kargatu` };
       rows.push(...(data ?? []) as Record<string, unknown>[]);
-      if (!data || data.length < 500) break;
+    if (rows.length > 5000 || JSON.stringify(rows).length > 4000000) throw new RequestFailure(413, "Erabili orrikatutako datu-karga");
+      if (!data || data.length < 100) break;
     }
   }
   return { data: rows, error: null };
 }
 
 async function getSessionUserId(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any>,
   request: Request,
 ): Promise<number | null> {
   const token = request.headers.get("x-7metro-session");
@@ -135,16 +139,12 @@ async function getSessionUserId(
   const tokenHash = Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
-  const { data, error } = await supabase.from("api_sessions")
-    .select("user_id")
-    .eq("token_hash", tokenHash)
-    .gt("expires_at", Math.floor(Date.now() / 1000))
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("resolve_session", { p_hash: tokenHash });
   if (error || !data) return null;
   return Number(data.user_id);
 }
 
-Deno.serve(async (request: Request) => {
+async function handleApiRequest(request: Request, context: any): Promise<Response> {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -152,14 +152,9 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(405, { error: "Método no permitido" });
   }
 
-  let payload: Record<string, unknown>;
-  try {
-    payload = await request.json();
-  } catch {
-    return jsonResponse(400, { error: "La petición debe contener JSON válido" });
-  }
-
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return jsonResponse(400, { error: "Datuak ez dira baliozkoak" });
+  const payload = await readBoundedJson(request);
+  context.action = typeof payload.p_usuario === "string" && payload.action !== "register" ? "login" : String(payload.action || "unknown");
+  context.teamId = Number.isSafeInteger(payload.team_id) && payload.team_id > 0 ? payload.team_id : null;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serverKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
@@ -171,6 +166,8 @@ Deno.serve(async (request: Request) => {
   const supabase = createClient(supabaseUrl, serverKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  context.client = supabase;
 
   if (payload.action === "register") {
     const username = typeof payload.p_usuario === "string"
@@ -207,15 +204,12 @@ Deno.serve(async (request: Request) => {
     const tokenHash = Array.from(new Uint8Array(digest))
       .map((byte) => byte.toString(16).padStart(2, "0"))
       .join("");
-    const { data: session, error: sessionError } = await supabase
-      .from("api_sessions")
-      .select("user_id")
-      .eq("token_hash", tokenHash)
-      .gt("expires_at", Math.floor(Date.now() / 1000))
-      .maybeSingle();
-    if (sessionError || !session) {
-      return jsonResponse(401, { error: "Sesión caducada; inicia sesión de nuevo" });
-    }
+    const { data: session, error: sessionError } = await supabase.rpc("resolve_session", { p_hash: tokenHash });
+    if (sessionError || !session) return jsonResponse(401, { error: "Saioa iraungi da; hasi berriro" });
+    context.userId = Number(session.user_id);
+    const quota = await supabase.rpc("consume_api_quota", { p_user: context.userId, p_action: "sync" });
+    if (quota.error || !quota.data?.allowed) return jsonResponse(quota.error ? 503 : 429, { error: "Eskaera gehiegi; saiatu berriro une batean", retry_after: quota.data?.retry_after });
+
     const syncError = await syncRows(
       supabase,
       Number(session.user_id),
@@ -232,7 +226,7 @@ Deno.serve(async (request: Request) => {
     "my_trainings", "training_share", "shared_trainings",
   ]);
   const teamActions = new Set([
-    "teams_list", "team_create", "team_invite", "team_invitations",
+    "team_snapshot_page", "teams_list", "team_create", "team_invite", "team_invitations",
     "team_invitation_answer", "team_snapshot", "team_members",
     "team_member_remove", "team_delete", "team_rename",
     "pwa_snapshot", "pwa_logout", "pwa_create_player", "pwa_update_player", "pwa_delete_player",
@@ -243,9 +237,28 @@ Deno.serve(async (request: Request) => {
     "pwa_update_match", "pwa_save_attendance", "pwa_delete_match",
     "pwa_update_macro", "pwa_delete_macro", "pwa_update_micro", "pwa_delete_micro",
   ]);
-  if (exerciseEditActions.has(String(payload.action)) || sessionTemplateActions.has(String(payload.action)) || accountActions.has(String(payload.action)) || playerStatisticsActions.has(String(payload.action)) || inboxActions.has(String(payload.action)) || weeklyTrainingActions.has(String(payload.action)) || pushActions.has(String(payload.action)) || portalActions.has(String(payload.action)) || socialActions.has(String(payload.action)) || teamActions.has(String(payload.action))) {
+  if (sessionDeviceActions.has(String(payload.action)) || securedTeamActions.has(String(payload.action)) || securedTrainingActions.has(String(payload.action)) || exerciseEditActions.has(String(payload.action)) || sessionTemplateActions.has(String(payload.action)) || accountActions.has(String(payload.action)) || playerStatisticsActions.has(String(payload.action)) || inboxActions.has(String(payload.action)) || weeklyTrainingActions.has(String(payload.action)) || pushActions.has(String(payload.action)) || portalActions.has(String(payload.action)) || socialActions.has(String(payload.action)) || teamActions.has(String(payload.action))) {
     const userId = await getSessionUserId(supabase, request);
     if (!userId) return jsonResponse(401, { error: "Saioa iraungi da; hasi berriro" });
+    context.userId = userId;
+    const quota = await supabase.rpc("consume_api_quota", { p_user: userId, p_action: String(payload.action) });
+    if (quota.error || typeof quota.data?.allowed !== "boolean") return jsonResponse(503, { error: "Ezin izan da eskaera egiaztatu" });
+    if (!quota.data.allowed) return jsonResponse(429, { error: "Eskaera gehiegi; saiatu berriro une batean", retry_after: quota.data.retry_after });
+    if (payload.action === "team_snapshot_page") {
+      const page = await supabase.rpc("team_snapshot_page", { p_user: userId, p_team: Number(payload.team_id), p_table: payload.table, p_after: payload.after || null });
+      if (page.error) return jsonResponse(page.error.code === "42501" ? 403 : page.error.code === "54000" ? 413 : 400, { error: "Ezin izan dira taldeko datuak kargatu" });
+      return jsonResponse(200, page.data);
+    }
+
+
+    if (sessionDeviceActions.has(String(payload.action))) return await handleSessionDevice(payload, supabase, request.headers.get("x-7metro-session") || "", jsonResponse, Deno.env.get("METRO_SESSION_ROTATION_KEY") || serverKey);
+    if (["account_update", "account_delete"].includes(String(payload.action))) {
+      const limited = await checkAuthRateLimit(supabase, "user:" + userId, "sensitive", request, jsonResponse);
+      if (limited) return limited;
+    }
+    if (securedTeamActions.has(String(payload.action)) || securedTrainingActions.has(String(payload.action))) {
+      return await handleTeamSecurity(payload, supabase, userId, jsonResponse);
+    }
 
     if (exerciseEditActions.has(String(payload.action))) return await handleExerciseEdit(payload, supabase, userId, jsonResponse);
     if (sessionTemplateActions.has(String(payload.action)) || (payload.action === "pwa_create_session" && payload.template_id !== undefined)) {
@@ -264,19 +277,6 @@ Deno.serve(async (request: Request) => {
       Boolean(Deno.env.get("VAPID_PUBLIC_KEY") && Deno.env.get("VAPID_PRIVATE_KEY")), jsonResponse);
 
     if (portalActions.has(String(payload.action))) return await handlePortalAction(payload, supabase, userId, jsonResponse);
-
-    if (payload.action === "pwa_logout") {
-      const token = request.headers.get("x-7metro-session");
-      if (token) {
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-        const tokenHash = Array.from(new Uint8Array(digest))
-          .map((byte) => byte.toString(16).padStart(2, "0"))
-          .join("");
-        const { error } = await supabase.from("api_sessions").delete().eq("token_hash", tokenHash);
-        if (error) return jsonResponse(500, { error: "Ezin izan da saioa itxi" });
-      }
-      return jsonResponse(200, { ok: true });
-    }
 
     if (payload.action === "teams_list") {
       const { data: memberships, error } = await supabase.from("team_memberships")
@@ -304,10 +304,12 @@ Deno.serve(async (request: Request) => {
         const result = table === "taldeak"
           ? await supabase.from(table).select("*").eq("id_taldea", teamId)
           : table === "ariketak"
-          ? await supabase.from(table).select("*").eq("id_erabiltzailea", userId)
+          ? await supabase.from(table).select("*").eq("id_erabiltzailea", userId).range(0, 100)
           : await allForTeam(supabase, table, teamId);
         if (result.error) return jsonResponse(500, { error: `Ezin izan dira ${table} datuak kargatu` });
+        if (table === "ariketak" && (result.data ?? []).length > 100) throw new RequestFailure(413, "Erabili orrikatutako datu-karga");
         tables[table] = (result.data ?? []) as Record<string, unknown>[];
+        if (JSON.stringify(tables).length > 4000000) throw new RequestFailure(413, "Erabili orrikatutako datu-karga");
       }
       const idList = (table: string, column: string) => [...new Set((tables[table] ?? [])
         .map((row) => Number(row[column])).filter((id) => Number.isSafeInteger(id) && id > 0))];
@@ -326,6 +328,7 @@ Deno.serve(async (request: Request) => {
         const result = await allForIds(supabase, table, column, ids);
         if (result.error) return jsonResponse(500, { error: result.error });
         tables[table] = result.data;
+        if (JSON.stringify(tables).length > 4000000) throw new RequestFailure(413, "Erabili orrikatutako datu-karga");
       }
       const referenceError = await addSessionExerciseReferences(tables,
         ids => allForIds(supabase, "ariketak", "id_ariketa", ids));
@@ -359,7 +362,7 @@ Deno.serve(async (request: Request) => {
       if (referenceCategories.error) return jsonResponse(500, { error: referenceCategories.error });
       tables.kategoriak_has_ariketak.push(...referenceCategories.data);
       for (const table of ["tarteak", "mikro_motak"]) {
-        const { data, error } = await supabase.from(table).select(table === "kategoriak" ? "id_kategoria,izena" : "*");
+        const { data, error } = await supabase.from(table).select("*");
         if (error) return jsonResponse(500, { error: `Ezin izan dira ${table} aukerak kargatu` });
         tables[table] = (data ?? []) as Record<string, unknown>[];
       }
@@ -802,7 +805,7 @@ Deno.serve(async (request: Request) => {
       }
 
       if (payload.action === "pwa_update_match") {
-        return await updateMatch(payload, supabase, teamId, jsonResponse);
+        return await updateMatch(payload, supabase, teamId, jsonResponse, userId);
       }
 
       if (payload.action === "pwa_save_attendance") {
@@ -840,129 +843,6 @@ Deno.serve(async (request: Request) => {
       }
     }
 
-    if (["team_members", "team_member_remove", "team_delete", "team_rename"].includes(String(payload.action))) {
-      const teamId = Number(payload.team_id);
-      if (!Number.isSafeInteger(teamId) || teamId < 1) {
-        return jsonResponse(400, { error: "Taldea ez da baliozkoa" });
-      }
-      const { data: ownerMembership, error: ownerError } = await supabase.from("team_memberships")
-        .select("role").eq("team_id", teamId).eq("user_id", userId).maybeSingle();
-      if (ownerError) return jsonResponse(500, { error: "Ezin izan da jabetza egiaztatu" });
-      if (ownerMembership?.role !== "owner") return jsonResponse(403, { error: "Taldearen sortzaileak bakarrik kudea ditzake sarbideak" });
-
-      if (payload.action === "team_members") {
-        const { data, error } = await supabase.from("team_memberships")
-          .select("user_id,role,erabiltzaileak(izena)").eq("team_id", teamId).order("created_at");
-        if (error) return jsonResponse(500, { error: "Ezin izan dira taldekideak kargatu" });
-        return jsonResponse(200, { ok: true, members: (data ?? []).map((member: any) => ({
-          user_id: member.user_id, role: member.role, username: member.erabiltzaileak?.izena ?? "Erabiltzailea",
-        })) });
-      }
-
-      if (payload.action === "team_member_remove") {
-        const memberId = Number(payload.user_id);
-        if (!Number.isSafeInteger(memberId) || memberId < 1 || memberId === userId) {
-          return jsonResponse(400, { error: "Ezin da kendu jabea edo erabiltzaile baliogabea" });
-        }
-        const { data: member, error: memberError } = await supabase.from("team_memberships")
-          .select("role").eq("team_id", teamId).eq("user_id", memberId).maybeSingle();
-        if (memberError || !member) return jsonResponse(404, { error: "Ez da taldekide hori aurkitu" });
-        if (member.role === "owner") return jsonResponse(403, { error: "Ezin da taldearen jabea kendu" });
-        const { error } = await supabase.from("team_memberships").delete()
-          .eq("team_id", teamId).eq("user_id", memberId);
-        if (error) return jsonResponse(500, { error: "Ezin izan zaio sarbidea kendu" });
-        return jsonResponse(200, { ok: true });
-      }
-
-      if (payload.action === "team_rename") {
-        const name = typeof payload.name === "string" ? payload.name.trim() : "";
-        if (name.length < 2 || name.length > 100) {
-          return jsonResponse(400, { error: "Taldearen izenak 2 eta 100 karaktere artean izan behar ditu" });
-        }
-        const { data: renamed, error } = await supabase.from("taldeak")
-          .update({ izena: name }).eq("id_taldea", teamId)
-          .select("id_taldea,izena,id_erabiltzailea").maybeSingle();
-        if (error) return jsonResponse(500, { error: "Ezin izan da taldearen izena aldatu" });
-        if (!renamed) return jsonResponse(404, { error: "Ez da taldea aurkitu" });
-        return jsonResponse(200, { ok: true, team: renamed });
-      }
-
-      const { error } = await supabase.rpc("delete_team_owned", { p_team_id: teamId, p_owner_id: userId });
-      if (error) return jsonResponse(500, { error: "Ezin izan da taldea ezabatu; egiaztatu migrazioa 20261002_team_management.sql" });
-      return jsonResponse(200, { ok: true });
-    }
-
-    if (payload.action === "team_create") {
-      const name = typeof payload.name === "string" ? payload.name.trim() : "";
-      if (name.length < 2 || name.length > 100) {
-        return jsonResponse(400, { error: "Taldearen izenak 2 eta 100 karaktere artean izan behar ditu" });
-      }
-      const { data: team, error: teamError } = await supabase.from("taldeak")
-        .insert({ izena: name, id_erabiltzailea: userId })
-        .select("id_taldea,izena,id_erabiltzailea").single();
-      if (teamError || !team) return jsonResponse(500, { error: "Ezin izan da taldea sortu" });
-      const { error: memberError } = await supabase.from("team_memberships")
-        .insert({ team_id: team.id_taldea, user_id: userId, role: "owner" });
-      if (memberError) return jsonResponse(500, { error: "Taldea sortu da, baina jabetza ezin izan da ezarri" });
-      return jsonResponse(201, { ok: true, team, role: "owner" });
-    }
-
-    if (payload.action === "team_invite") {
-      const teamId = Number(payload.team_id);
-      const targetUsername = typeof payload.username === "string" ? payload.username.trim().toLowerCase() : "";
-      if (!Number.isSafeInteger(teamId) || teamId < 1 || !targetUsername) {
-        return jsonResponse(400, { error: "Taldea edo erabiltzaile-izena ez da baliozkoa" });
-      }
-      const { data: membership } = await supabase.from("team_memberships")
-        .select("role").eq("team_id", teamId).eq("user_id", userId).maybeSingle();
-      if (!membership) return jsonResponse(403, { error: "Ez zara talde horretako kidea" });
-      const { data: target, error: targetError } = await supabase.from("erabiltzaileak")
-        .select("id_erabiltzailea").eq("izena", targetUsername).maybeSingle();
-      if (targetError) return jsonResponse(500, { error: "Ezin izan da erabiltzailea bilatu" });
-      if (!target) return jsonResponse(404, { error: "Ez da erabiltzaile hori aurkitu" });
-      const targetId = Number(target.id_erabiltzailea);
-      if (targetId === userId) return jsonResponse(400, { error: "Ezin duzu zeure burua gonbidatu" });
-      const { data: friendship } = await supabase.from("friend_requests").select("id")
-        .eq("status", "accepted")
-        .or(`and(requester_id.eq.${userId},recipient_id.eq.${targetId}),and(requester_id.eq.${targetId},recipient_id.eq.${userId})`)
-        .limit(1).maybeSingle();
-      if (!friendship) return jsonResponse(403, { error: "Lehenik erabiltzaile hori lagun gisa onartu behar duzue" });
-      const { error } = await supabase.from("team_invitations").insert({
-        team_id: teamId, invited_user_id: targetId, invited_by: userId,
-      });
-      if (error?.code === "23505") return jsonResponse(409, { error: "Gonbidapena bidalita dago edo erabiltzailea taldeko kidea da" });
-      if (error) return jsonResponse(500, { error: "Ezin izan da taldeko gonbidapena bidali" });
-      return jsonResponse(201, { ok: true });
-    }
-
-    if (payload.action === "team_invitations") {
-      const { data, error } = await supabase.from("team_invitations")
-        .select("id,team_id,invited_by,status,created_at,taldeak(izena)")
-        .eq("invited_user_id", userId).eq("status", "pending").order("created_at", { ascending: false });
-      if (error) return jsonResponse(500, { error: "Ezin izan dira taldeko gonbidapenak kargatu" });
-      return jsonResponse(200, { ok: true, invitations: data ?? [] });
-    }
-
-    if (payload.action === "team_invitation_answer") {
-      const invitationId = Number(payload.invitation_id);
-      const accept = payload.accept === true;
-      if (!Number.isSafeInteger(invitationId) || invitationId < 1) {
-        return jsonResponse(400, { error: "Gonbidapena ez da baliozkoa" });
-      }
-      const { data: invitation, error: invitationError } = await supabase.from("team_invitations")
-        .select("id,team_id").eq("id", invitationId).eq("invited_user_id", userId)
-        .eq("status", "pending").maybeSingle();
-      if (invitationError || !invitation) return jsonResponse(404, { error: "Ez da zain dagoen gonbidapenik aurkitu" });
-      if (accept) {
-        const { error: memberError } = await supabase.from("team_memberships")
-          .upsert({ team_id: invitation.team_id, user_id: userId, role: "editor" }, { onConflict: "team_id,user_id" });
-        if (memberError) return jsonResponse(500, { error: "Ezin izan da taldean sartu" });
-      }
-      const { error } = await supabase.from("team_invitations").delete().eq("id", invitationId);
-      if (error) return jsonResponse(500, { error: "Ezin izan da gonbidapena eguneratu" });
-      return jsonResponse(200, { ok: true, accepted: accept, team_id: invitation.team_id });
-    }
-
     if (payload.action === "friends_search") {
       return await searchFriendUsers(payload, supabase, userId, jsonResponse);
     }
@@ -981,7 +861,7 @@ Deno.serve(async (request: Request) => {
         ? await supabase.from("erabiltzaileak").select("id_erabiltzailea,izena").in("id_erabiltzailea", otherIds)
         : { data: [], error: null };
       if (usersError) return jsonResponse(500, { error: "Ezin izan dira erabiltzaileak kargatu" });
-      const usernames = new Map((users ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena]));
+      const usernames = new Map((users ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena] as const));
       const mapped = (requests ?? []).map((row) => {
         const outgoing = Number(row.requester_id) === userId;
         const otherId = outgoing ? Number(row.recipient_id) : Number(row.requester_id);
@@ -1083,13 +963,13 @@ Deno.serve(async (request: Request) => {
             : Promise.resolve({ data: [], error: null }),
         ]);
         if (exercisesError || ownersError) return jsonResponse(500, { error: "Ezin izan dira ariketa partekatuak kargatu" });
-        const ownerNames = new Map((owners ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena]));
+        const ownerNames = new Map((owners ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena] as const));
         const sharesByExercise = new Map((validShares ?? []).map((row) => [Number(row.exercise_id), Number(row.shared_by)]));
         savedExercises = (exercises ?? []).map((row) => ({
           ...row,
           _is_shared: true,
           _shared_by: sharesByExercise.get(Number(row.id_ariketa)),
-          _shared_by_username: ownerNames.get(sharesByExercise.get(Number(row.id_ariketa))) ?? "",
+          _shared_by_username: ownerNames.get(sharesByExercise.get(Number(row.id_ariketa)) ?? 0) ?? "",
         }));
       }
       const ownIds = new Set((ownedExercises ?? []).map((row) => Number(row.id_ariketa)));
@@ -1185,14 +1065,6 @@ Deno.serve(async (request: Request) => {
         ok: true, archived_count: archivedIds.length,
         deleted_count: deletedIds.length, removed_saved_count: savedOnlyIds.length,
       });
-    }
-
-    if (payload.action === "my_trainings") {
-      const { data, error } = await supabase.from("saioak")
-        .select("id_saio,data_ordua,lekua,rpe_aurreikusia,helburu_taktikoa")
-        .eq("id_erabiltzailea", userId).order("data_ordua", { ascending: false });
-      if (error) return jsonResponse(500, { error: "Ezin izan dira entrenamenduak kargatu" });
-      return jsonResponse(200, { ok: true, trainings: data ?? [] });
     }
 
     if (payload.action === "exercise_share") {
@@ -1295,8 +1167,8 @@ Deno.serve(async (request: Request) => {
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (exercisesError || ownersError) return jsonResponse(500, { error: "Ezin izan dira partekatutako ariketak kargatu" });
-      const exerciseById = new Map((exercises ?? []).map((row) => [Number(row.id_ariketa), row]));
-      const ownerById = new Map((owners ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena]));
+      const exerciseById = new Map((exercises ?? []).map((row) => [Number(row.id_ariketa), row] as const));
+      const ownerById = new Map((owners ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena] as const));
       const { data: savedRows, error: savesError } = await supabase.from("exercise_saves")
         .select("exercise_id").eq("saved_by", userId).in("exercise_id", exerciseIds);
       if (savesError) return jsonResponse(500, { error: "Ezin izan da gordetako egoera kargatu" });
@@ -1308,86 +1180,36 @@ Deno.serve(async (request: Request) => {
       return jsonResponse(200, { ok: true, exercises: result });
     }
 
-    if (payload.action === "training_share") {
-      const friendId = Number(payload.friend_id);
-      const trainingId = Number(payload.training_id);
-      if (!Number.isSafeInteger(friendId) || !Number.isSafeInteger(trainingId) || friendId < 1 || trainingId < 1) {
-        return jsonResponse(400, { error: "Entrenamendua edo laguna ez da baliozkoa" });
-      }
-      const { data: friendship, error: friendshipError } = await supabase.from("friend_requests")
-        .select("id").eq("status", "accepted")
-        .or(`and(requester_id.eq.${userId},recipient_id.eq.${friendId}),and(requester_id.eq.${friendId},recipient_id.eq.${userId})`)
-        .limit(1).maybeSingle();
-      if (friendshipError) return jsonResponse(500, { error: "Ezin izan da adiskidetasuna egiaztatu" });
-      if (!friendship) return jsonResponse(403, { error: "Entrenamenduak lagunei bakarrik parteka diezazkiekezu" });
-      const { data: training, error: trainingError } = await supabase.from("saioak")
-        .select("id_saio").eq("id_saio", trainingId).eq("id_erabiltzailea", userId).maybeSingle();
-      if (trainingError) return jsonResponse(500, { error: "Ezin izan da entrenamendua egiaztatu" });
-      if (!training) return jsonResponse(404, { error: "Entrenamendua ez da zurea edo ez da aurkitu" });
-      const { error } = await supabase.from("training_shares").insert({
-        training_id: trainingId, shared_by: userId, shared_with: friendId,
-      });
-      if (error?.code === "23505") return jsonResponse(409, { error: "Entrenamendua pertsona horrekin partekatuta dago jada" });
-      if (error) return jsonResponse(500, { error: "Ezin izan da entrenamendua partekatu" });
-      return jsonResponse(201, { ok: true });
-    }
-
-    if (payload.action === "shared_trainings") {
-      const { data: shares, error: sharesError } = await supabase.from("training_shares")
-        .select("training_id,shared_by,created_at")
-        .eq("shared_with", userId).order("created_at", { ascending: false });
-      if (sharesError) return jsonResponse(500, { error: "Ezin izan dira partekatutako entrenamenduak kargatu" });
-      const trainingIds = [...new Set((shares ?? []).map((row) => Number(row.training_id)))];
-      const ownerIds = [...new Set((shares ?? []).map((row) => Number(row.shared_by)))];
-      const [{ data: trainings, error: trainingsError }, { data: owners, error: ownersError }, { data: details, error: detailsError }] = await Promise.all([
-        trainingIds.length
-          ? supabase.from("saioak").select("id_saio,data_ordua,lekua,rpe_aurreikusia,helburu_taktikoa").in("id_saio", trainingIds)
-          : Promise.resolve({ data: [], error: null }),
-        ownerIds.length
-          ? supabase.from("erabiltzaileak").select("id_erabiltzailea,izena").in("id_erabiltzailea", ownerIds)
-          : Promise.resolve({ data: [], error: null }),
-        trainingIds.length
-          ? supabase.from("saio_xehetasuna").select("id_saio,id_ariketa,ordena,iraupena_minutuak,aldaerak,taldea,paraleloa").in("id_saio", trainingIds).order("ordena", { ascending: true })
-          : Promise.resolve({ data: [], error: null }),
-      ]);
-      if (trainingsError || ownersError || detailsError) {
-        return jsonResponse(500, { error: "Ezin izan dira partekatutako entrenamenduak kargatu" });
-      }
-      const exerciseIds = [...new Set((details ?? []).map((row) => Number(row.id_ariketa)).filter((id) => id > 0))];
-      const { data: exercises, error: exercisesError } = exerciseIds.length
-        ? await supabase.from("ariketak").select("id_ariketa,izena,deskribapena,jokalari_kopurua,bideo_url,arbela_datuak,id_kategoria,kategoria").in("id_ariketa", exerciseIds)
-        : { data: [], error: null };
-      if (exercisesError) return jsonResponse(500, { error: "Ezin izan dira entrenamenduko ariketak kargatu" });
-      const trainingById = new Map((trainings ?? []).map((row) => [Number(row.id_saio), row]));
-      const ownerById = new Map((owners ?? []).map((row) => [Number(row.id_erabiltzailea), row.izena]));
-      const exerciseById = new Map((exercises ?? []).map((row) => [Number(row.id_ariketa), row]));
-      const detailByTraining = new Map<number, unknown[]>();
-      for (const row of details ?? []) {
-        const list = detailByTraining.get(Number(row.id_saio)) ?? [];
-        const exercise = row.id_ariketa ? exerciseById.get(Number(row.id_ariketa)) : null;
-        list.push({
-          ordena: row.ordena,
-          taldea: row.taldea,
-          iraupena_minutuak: row.iraupena_minutuak,
-          aldaerak: row.aldaerak,
-          paraleloa: row.paraleloa,
-          exercise: exercise ?? null,
-        });
-        detailByTraining.set(Number(row.id_saio), list);
-      }
-      const result = (shares ?? []).flatMap((share) => {
-        const id = Number(share.training_id);
-        const training = trainingById.get(id);
-        return training ? [{
-          ...training,
-          shared_by: Number(share.shared_by),
-          shared_by_username: ownerById.get(Number(share.shared_by)) ?? "",
-          details: detailByTraining.get(id) ?? [],
-        }] : [];
-      });
-      return jsonResponse(200, { ok: true, trainings: result });
-    }
   }
 
-  return await login(payload, supabase, jsonResponse, request);
+  return await login(payload, supabase, (status, body) => {
+    if (status === 200) context.userId = (body as { user?: { id_erabiltzailea?: number } }).user?.id_erabiltzailea ?? null;
+    return jsonResponse(status, body);
+  }, request);
+}
+
+Deno.serve(async (request: Request) => {
+  const context: any = { requestId: crypto.randomUUID(), action: "unknown", userId: null, teamId: null, client: null };
+  const started = Date.now(); let response: Response;
+  try { response = await handleApiRequest(request, context); }
+  catch (error) {
+    const status = error instanceof RequestFailure ? error.status : 500;
+    response = jsonResponse(status, { error: error instanceof RequestFailure ? error.message : "Ezin izan da eskaera burutu" });
+    if (status === 500) console.error(JSON.stringify({ event: "api_error", request_id: context.requestId, error_type: error instanceof Error ? error.name : "Unknown" }));
+  }
+  response.headers.set("X-Request-ID", context.requestId);
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  if (context.client && (auditedActions.has(context.action) || [401,403,429].includes(response.status))) {
+    try {
+      const result = await context.client.rpc("record_security_event", { p_actor: context.userId,
+        p_event: /^[a-z_]{1,60}$/.test(context.action) ? context.action : "unknown", p_outcome: response.status,
+        p_team: context.teamId, p_request: context.requestId });
+      if (result.error) console.warn(JSON.stringify({ event: "audit_unavailable", request_id: context.requestId }));
+    } catch { console.warn(JSON.stringify({ event: "audit_unavailable", request_id: context.requestId })); }
+  }
+  console.info(JSON.stringify({ event: "api_request", request_id: context.requestId, action: context.action,
+    status: response.status, duration_ms: Date.now() - started }));
+  return response;
 });

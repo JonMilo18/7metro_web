@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 export const pushActions = new Set(["push_status", "push_save", "push_remove", "push_test", "push_resolve"]);
 export function allowedPushEndpoint(value: unknown): boolean {
   if (typeof value !== "string" || value.length > 2048) return false;
@@ -41,7 +41,7 @@ export async function handlePushAction(payload: Record<string, unknown>, supabas
     if (!allowedPushEndpoint(subscription?.endpoint) || !p256dh || p256dh.length !== 65 || p256dh[0] !== 4 || !auth || auth.length !== 16) {
       return respond(400, { error: "Jakinarazpenen harpidetza ez da baliozkoa" });
     }
-    try { await crypto.subtle.importKey("raw", p256dh, { name: "ECDH", namedCurve: "P-256" }, false, []); }
+    try { await crypto.subtle.importKey("raw", new Uint8Array(p256dh), { name: "ECDH", namedCurve: "P-256" }, false, []); }
     catch { return respond(400, { error: "Jakinarazpenen harpidetza ez da baliozkoa" }); }
     const prefs = payload.preferences as Record<string, unknown>, kinds = ["callups", "schedule", "notices", "responses", "friends"];
     if (!prefs || typeof prefs !== "object" || Object.keys(prefs).length !== kinds.length || kinds.some((kind) => typeof prefs[kind] !== "boolean") || !["eu", "es"].includes(String(payload.language))) {

@@ -1,5 +1,55 @@
 # Entrenamenduak editatu eta bikoiztu
 
+## Backendaren hedapen egiaztatua
+
+`backend/migrations` da migrazioen iturri bertsionatu nagusia. `npm run check:backend`
+komandoak Deno mota-egiaztapena eta `deno.lock` izoztua egiaztatzen ditu. APIak
+Supabase JS 2.120.0 erabiltzen du; push-langileak Postgres 4.2.0 eta web-push 4.0.0.
+
+`npm run deploy:backend` komandoak proiektu honetako `metro_deployments` erregistroa
+kontsultatzen du, migrazio berriak aplikatzen ditu eta bi Edge Functions-ak hedatzen
+ditu. Migrazio bakoitza eta haren kontrol-batura transakzio berean gordetzen dira.
+Errepikatutako hedapenak ez du SQL bera berriro aplikatzen; aplikatutako fitxategia
+aldatu edo ezabatuz gero, hedapena gelditzen da. CRLF/LF aldaketek ez dute kontrol-batura
+aldatzen. Aurreko eskema instalatua hasieratzeko behin erabili zen:
+`node scripts/deploy-backend.mjs --baseline-through=20261201141000 --baseline-only`.
+Komando hori ez da datu-base huts batean erabiltzeko.
+
+GitHubeko kateak PRetan probak soilik egiten ditu. `main` adarrean probak,
+mota-egiaztapena eta mendekotasunen auditoria gainditu ondoren, backendaren
+migrazioak/APIa/push-langilea hedatzen dira; ondoren bakarrik argitaratzen da PWA.
+GitHubeko `SUPABASE_ACCESS_TOKEN` sekretua behar du, eta ez du pasahitzik kodean gordetzen.
+
+`20261201160000` eta ondorengo segurtasun-migrazioek gonbidapenak, partekatzeak,
+partiden gordetzeak, saioak eta kontsulta orrikatuak babesten dituzte. Gonbidapenek
+14 egun irauten dute eta jabeak bakarrik bidaltzen ditu. Kidea kentzean haren
+gonbidapenak eta taldeko entrenamenduen partekatzeak baliogabetzen dira. Irakurketak
+ere uneko baimena egiaztatzen du. FK loturek talde bera izan behar dute; ariketa
+partekatuak kontuko baliabideak direnez, ez zaie talde-muga hori aplikatzen.
+
+Eskaeren gehieneko tamaina 2 MiB da, benetako streama neurtuta; irakurketak 10 s-ko
+epea du. Kontuaren pasahitz-baieztapenek 10 saiakerako muga partekatzen dute erabiltzaileko
+15 minutuan. Erabiltzaile autentifikatuen ekintzek beste kuota batzuk dituzte.
+`team_snapshot_page` gako bidez orrikatzen da, gehienez 100 erregistro eta normalean
+1 MiB orriko. PWAk lau eskaera paralelo gehienez erabiltzen ditu eta emaitzak elkartzen
+ditu. Bateragarritasuneko snapshot zaharrak bolumen mugatua du.
+
+`api_sessions.session_id` gailuko saioa da, tokenetik independentea. PWAk tokena
+egunero txandakatzen du erabiltzean, saio iraunkorraren aukera mantenduta. Token zaharrak
+5 minutuko tartea du hegan dauden eskaerentzat; aldibereko eskaerek ondorengo token bera
+jasotzen dute. Push-en gailu-lotura mantentzen da. Kontuko «Gailuetako saioak» aukeran
+beste saioak itxi daitezke. Tokenak eta pasahitzak ez dira gailuen zerrendan edo logetan
+itzultzen. Segurtasun-gertaerak 90 egunez gordetzen dira; porrot berdinak minutuko lagin
+bakarrean biltzen dira. `X-Request-ID` eta erregistro egituratuak eskaera jarraitzeko dira.
+
+Push-langileak `METRO_PUSH_DATABASE_URL` konexio mugatua erabiltzen du; administrazioko
+ingurune-aldagaiak kentzen ditu hasieran. `metro_push_runtime` rolak hiru ilara-funtzioak
+soilik exekuta ditzake: ez du erabiltzaile-taulak irakurtzeko edo taldeak administratzeko
+baimenik. `node scripts/provision-push-runtime.mjs` komandoak haren pasahitza sortu edo
+txandakatzen du, TLS egiaztatua eta baimenak probatzen ditu, eta konexioa Supabaseko
+sekretuetan gordetzen du, kredentzialak erakutsi gabe. Lehen aldian rol-migrazioa
+aplikatu behar da (`--migrate-only`) komando hori exekutatu aurretik.
+
 ## Sinkronizazioaren eta autentifikazioaren segurtasuna
 
 APIaren sarrera bertsionatua `metro-api.ts` da. Supabaseko

@@ -1,12 +1,12 @@
 // 7metro - service worker probisionala
 // Aldaketak argitaratzean, aldatu CACHE bertsioa.
-const CACHE = "7metro-v221";
-const SHELL = ["./offline.js?v=221", "./motion.js?v=221", "./motion.css?v=221", "./", "./index.html", "./manifest.json",
-  "./training-time.js?v=221", "./player-statistics.js?v=221", "./session-templates.js?v=221",
-  "./inbox.js?v=221",
-  "./weekly-training.js?v=221",
-  "./locales/es.js?v=221", "./i18n.js?v=221", "./app.js?v=221", "./insights-data.js?v=221", "./insights.js?v=221",
-  "./portal.js?v=221", "./portal-events.js?v=221", "./portal-calendar.js?v=221", "./push.js?v=221", "./portal.css?v=221", "./report-pdf.js?v=221", "./insights.css?v=221", "./vendor/jspdf.umd.min.js",
+const CACHE = "7metro-v222";
+const SHELL = ["./team-security-ui.js?v=222", "./session-security.js?v=222", "./paginated-data.js?v=222", "./offline.js?v=222", "./motion.js?v=222", "./motion.css?v=222", "./", "./index.html", "./manifest.json",
+  "./training-time.js?v=222", "./player-statistics.js?v=222", "./session-templates.js?v=222",
+  "./inbox.js?v=222",
+  "./weekly-training.js?v=222",
+  "./locales/es.js?v=222", "./i18n.js?v=222", "./app.js?v=222", "./insights-data.js?v=222", "./insights.js?v=222",
+  "./portal.js?v=222", "./portal-events.js?v=222", "./portal-calendar.js?v=222", "./push.js?v=222", "./portal.css?v=222", "./report-pdf.js?v=222", "./insights.css?v=222", "./vendor/jspdf.umd.min.js",
   "./vendor/fonts/NotoSans-Regular.ttf", "./vendor/fonts/NotoSans-Bold.ttf",
   "./irudiak/Zelaia.svg", "./irudiak/Zelai-erdia.svg",
   "./irudiak/Zelaia.png", "./irudiak/Zelai-erdia.png",

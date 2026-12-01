@@ -68,26 +68,26 @@ function portalNormalizeEventData(data) {
 }
 async function portalLoadSessionResponses(id, targetId) {
   id = Number(id);
-  var target = $(targetId || "saved-session-responses"), requestId = ++portalEventState.requestId, currentTeam = teamId, sessionToken = token;
+  var target = $(targetId || "saved-session-responses"), requestId = ++portalEventState.requestId, currentTeam = teamId, sessionToken = sessionIdentity();
   var view = portalCaptureResponseView(target, "session", id);
   target.dataset.requestId = String(requestId); target.innerHTML = portalEmpty("Kargatzen…");
   try {
     var data = await request({ action: "portal_coach_snapshot", team_id: currentTeam });
-    if (!token || token !== sessionToken || teamId !== currentTeam || target.dataset.requestId !== String(requestId)) return;
+    if (!token || sessionIdentity() !== sessionToken || teamId !== currentTeam || target.dataset.requestId !== String(requestId)) return;
     target.innerHTML = portalEventResponses("session", id, portalNormalizeEventData(data));
     portalRestoreResponseView(target, view);
   } catch (error) {
-    if (target.dataset.requestId === String(requestId) && token === sessionToken && teamId === currentTeam) target.innerHTML = '<p class="notice error" role="alert">' + esc(error.message) + '</p>';
+    if (target.dataset.requestId === String(requestId) && sessionIdentity() === sessionToken && teamId === currentTeam) target.innerHTML = '<p class="notice error" role="alert">' + esc(error.message) + '</p>';
   }
 }
 async function portalLoadAttendanceResponses(id) {
   id = Number(id);
-  var marker = $("attendance-response-state"), requestId = ++portalEventState.requestId, currentTeam = teamId, sessionToken = token;
+  var marker = $("attendance-response-state"), requestId = ++portalEventState.requestId, currentTeam = teamId, sessionToken = sessionIdentity();
   marker.dataset.requestId = String(requestId); marker.textContent = t("Kargatzen…");
   document.querySelectorAll("[data-att-response]").forEach(function (label) { label.textContent = ""; });
   try {
     var result = await request({ action: "portal_coach_snapshot", team_id: currentTeam });
-    if (!token || token !== sessionToken || teamId !== currentTeam || marker.dataset.requestId !== String(requestId)) return;
+    if (!token || sessionIdentity() !== sessionToken || teamId !== currentTeam || marker.dataset.requestId !== String(requestId)) return;
     var data = portalNormalizeEventData(result);
     marker.textContent = t("Jokalariaren aurreko erantzuna ageri da izenaren azpian. Benetako asistentzia aparte gordetzen da.");
     document.querySelectorAll("[data-att-response]").forEach(function (label) {
@@ -95,7 +95,7 @@ async function portalLoadAttendanceResponses(id) {
       var response = data.responses.find(function (row) { return row.kind === "session" && Number(row.event_id) === id && Number(row.player_id) === playerId; });
       label.innerHTML = '<span class="portal-response ' + (response ? response.response : '') + '">' + esc(t("Aurreikuspena")) + ': ' + esc(portalResponseLabel(response && response.response)) + '</span>' + (response && response.note ? '<span class="portal-authored">' + esc(response.note) + '</span>' : '');
     });
-  } catch (error) { if (marker.dataset.requestId === String(requestId) && token === sessionToken && teamId === currentTeam) marker.textContent = error.message; }
+  } catch (error) { if (marker.dataset.requestId === String(requestId) && sessionIdentity() === sessionToken && teamId === currentTeam) marker.textContent = error.message; }
 }
 async function portalOpenMatch(id) {
   var match = matches.find(function (row) { return Number(row.id_partida) === Number(id); });
@@ -106,12 +106,12 @@ async function portalOpenMatch(id) {
   await portalLoadEventMatch();
 }
 async function portalLoadEventMatch() {
-  var sequence = ++portalEventState.sequence, id = portalEventState.matchId, currentTeam = portalEventState.teamId, sessionToken = token;
+  var sequence = ++portalEventState.sequence, id = portalEventState.matchId, currentTeam = portalEventState.teamId, sessionToken = sessionIdentity();
   var view = portalCaptureResponseView($("portal-event-content"), "match", id);
   portalError("portal-event-error", ""); $("portal-event-content").innerHTML = portalEmpty("Kargatzen…");
   try {
     var result = await request({ action: "portal_coach_snapshot", team_id: currentTeam });
-    if (!token || token !== sessionToken || currentTeam !== teamId || sequence !== portalEventState.sequence || !$("portal-event-dialog").open) return;
+    if (!token || sessionIdentity() !== sessionToken || currentTeam !== teamId || sequence !== portalEventState.sequence || !$("portal-event-dialog").open) return;
     var data = portalNormalizeEventData(result), match = matches.find(function (row) { return Number(row.id_partida) === id; });
     var callup = data.callups.find(function (row) { return Number(row.match_id) === id; });
     var meeting = callup ? '<div class="portal-meeting">' + (callup.meeting_time ? '<p><strong>' + esc(t("Elkartzeko ordua")) + ':</strong> ' + esc(portalDate(callup.meeting_time)) + '</p>' : '') + (callup.meeting_place ? '<p><strong>' + esc(t("Elkartzeko tokia")) + ':</strong> ' + esc(callup.meeting_place) + '</p>' : '') + (callup.note ? '<p class="portal-authored">' + esc(callup.note) + '</p>' : '') + '</div>' : '';
@@ -120,7 +120,7 @@ async function portalLoadEventMatch() {
     portalRestoreResponseView($("portal-event-content"), view);
     var form = $("portal-event-callup-form"); if (form) form.dataset.cleanDraft = JSON.stringify(Array.from(new FormData(form)));
   } catch (error) {
-    if (sequence === portalEventState.sequence && currentTeam === teamId && token === sessionToken) {
+    if (sequence === portalEventState.sequence && currentTeam === teamId && sessionIdentity() === sessionToken) {
       $("portal-event-content").innerHTML = ""; portalError("portal-event-error", error.message);
     }
   }
@@ -139,17 +139,17 @@ window.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("click", async function (event) {
     var button = event.target.closest("[data-apply-session-attendance]");
     if (!button || button.disabled) return;
-    var id = Number(button.dataset.applySessionAttendance), currentTeam = teamId, sessionToken = token;
+    var id = Number(button.dataset.applySessionAttendance), currentTeam = teamId, sessionToken = sessionIdentity();
     button.disabled = true; button.setAttribute("aria-busy", "true");
     try {
       var result = await request({ action: "portal_apply_attendance", team_id: currentTeam, session_id: id });
-      if (currentTeam !== teamId || sessionToken !== token) return;
+      if (currentTeam !== teamId || sessionToken !== sessionIdentity()) return;
       var rows = result.rows || [];
       tables.saio_bertaratzea = records("saio_bertaratzea").filter(function (saved) { return !rows.some(function (row) { return Number(saved.id_saio) === Number(row.id_saio) && Number(saved.id_jokalaria) === Number(row.id_jokalaria); }); }).concat(rows);
       notify(Number(result.copied) ? t("{count} jokalariren asistentzia gorde da", { count: result.copied }) : t("Ez dago kopiatzeko erantzun berririk. Lehendik gordetako asistentzia mantendu da."), "success");
       if (Number($("v-session-detail").dataset.sessionId) === id) portalLoadSessionResponses(id);
       if (window.InsightsUI) window.InsightsUI.refresh();
-    } catch (error) { if (currentTeam === teamId && sessionToken === token) notify(error.message, "error"); }
+    } catch (error) { if (currentTeam === teamId && sessionToken === sessionIdentity()) notify(error.message, "error"); }
     finally { button.disabled = false; button.removeAttribute("aria-busy"); }
   });
   document.addEventListener("click", function (event) {

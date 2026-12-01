@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 export const portalActions = new Set([
   "portal_bootstrap", "portal_invite_answer", "portal_coach_snapshot", "portal_invite", "portal_revoke",

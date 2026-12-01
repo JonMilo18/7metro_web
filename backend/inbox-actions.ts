@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 export const inboxActions = new Set(["inbox_list", "inbox_count", "inbox_open", "inbox_read_all"]);
 
