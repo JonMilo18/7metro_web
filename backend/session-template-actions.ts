@@ -8,7 +8,7 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
       (action !== "list" && !uuid(payload.template_id)) || (create && !uuid(payload.operation_id))) {
     return respond(400, { error: "Txantiloia edo taldea ez da baliozkoa" });
   }
-  let normalized: Record<string, any> | null = null;
+  let normalized = null;
   if (action === "save" || create) {
     const source = create ? payload : payload.session;
     const raw = payload.exercises;
@@ -20,7 +20,7 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
         (create && (typeof source.data_ordua !== "string" || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(source.data_ordua) || !Number.isFinite(Date.parse(source.data_ordua))))) {
       return respond(400, { error: "Txantiloiaren datuak ez dira baliozkoak" });
     }
-    const details: Record<string, any>[] = [];
+    const details = [];
     for (const row of raw) {
       if (!row || typeof row !== "object" || Array.isArray(row)) return respond(400, { error: "Ariketa-zerrenda ez da baliozkoa" });
       const separator = row.is_separator === true, id = separator ? null : Number(row.id_ariketa), minutes = separator ? 0 : Number(row.iraupena_minutuak);

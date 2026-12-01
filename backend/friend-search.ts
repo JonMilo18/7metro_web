@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
+=======
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+>>>>>>> parent of 0191cc7 (Backendaren segurtasuna, saioak eta hedapena sendotu)
 
 // Invoked only after metro-api has authenticated the session.
 export async function searchFriendUsers(

@@ -30,9 +30,9 @@ function portalReset() {
   document.querySelectorAll("[data-att-response]").forEach(function (label) { label.textContent = ""; });
 }
 async function routeAuthenticatedSession(requested) {
-  var sessionToken = sessionIdentity(), sequence = ++portalState.routeSequence;
+  var sessionToken = token, sequence = ++portalState.routeSequence;
   var boot = await request({ action: "portal_bootstrap" });
-  if (!token || sessionIdentity() !== sessionToken || sequence !== portalState.routeSequence) return;
+  if (!token || token !== sessionToken || sequence !== portalState.routeSequence) return;
   portalState.bootstrap = boot;
   var mode = requested || readStore(portalModeKey()) || ((boot.links.length || boot.invites.length) && !boot.coach ? "player" : "coach");
   if (mode === "player") { portalSetMode("player"); await portalShow(boot); }
@@ -43,7 +43,7 @@ async function routeAuthenticatedSession(requested) {
   }
 }
 async function portalShow(boot) {
-  var sessionToken = sessionIdentity(), sequence = ++portalState.sequence;
+  var sessionToken = token, sequence = ++portalState.sequence;
   if (scoreMatchMode) scoreExitMatchMode();
   setMobileMenu(false);
   $("workspace").classList.add("hidden");
@@ -55,7 +55,7 @@ async function portalShow(boot) {
   renderAccountIdentity(user && user.izena || userName, "");
   portalError("portal-error", "");
   boot = boot || await request({ action: "portal_bootstrap" });
-  if (!token || sessionIdentity() !== sessionToken || sequence !== portalState.sequence) return;
+  if (!token || token !== sessionToken || sequence !== portalState.sequence) return;
   portalState.bootstrap = boot;
   $("portal-username").textContent = user && user.izena || userName;
   $("portal-no-link").hidden = !!boot.links.length; $("portal-linked-content").hidden = false;

@@ -562,7 +562,6 @@ textarea{min-height:84px;resize:vertical}
 .attendance-dialog{width:min(900px,calc(100vw - 28px));max-width:900px;max-height:min(88vh,900px);overflow:auto;margin:auto;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 28px 90px rgba(0,0,0,.55)}
 .attendance-dialog::backdrop{background:rgba(2,7,16,.58);backdrop-filter:blur(7px)}
 .attendance-dialog-inner{padding:clamp(18px,4vw,30px)}
-#session-devices-dialog{width:min(640px,calc(100vw - 20px))} #session-devices-dialog .item-main{min-width:0} #session-devices-dialog strong{overflow-wrap:anywhere}
 .attendance-dialog-head{position:sticky;top:calc(-1 * clamp(18px,4vw,30px));z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:calc(-1 * clamp(18px,4vw,30px)) calc(-1 * clamp(18px,4vw,30px)) 18px;padding:clamp(18px,4vw,30px);border-bottom:1px solid var(--line);background:rgba(6,14,26,.96);backdrop-filter:blur(12px)}
 .attendance-dialog-head h2{margin:0}.attendance-dialog .attendance-row{grid-template-columns:minmax(0,1fr) 110px minmax(140px,180px);gap:12px;padding:12px 0}.attendance-dialog .checkrow{min-width:0}.attendance-dialog .checkrow span{overflow-wrap:anywhere}
 @media(max-width:520px){.attendance-dialog .attendance-row{grid-template-columns:1fr 1fr;gap:6px}.attendance-dialog .attendance-row .checkrow{grid-column:1/-1}}
@@ -919,7 +918,7 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 #exercise-edit-cancel[hidden],#exercise-edit-reload[hidden],#exercise-editor-error[hidden]{display:none!important}
 .session-slot.is-parallel{border-left:3px solid var(--blue);background:rgba(0,68,238,.06)}.session-parallel-badge{order:1;flex:1 0 100%;color:var(--blue);font-size:.78rem;font-weight:750}.session-parallel-toggle{order:2;flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:.82rem;min-height:36px;cursor:pointer}.session-slot .session-parallel-toggle input{width:18px;height:18px;min-height:18px;padding:0;flex:none;accent-color:var(--blue)}.session-slot .session-exercise-notes-field{order:3}.session-time-seg{display:flex;flex-direction:column;flex-shrink:0}.session-time-lane{display:block;flex:1;min-height:0}.training-parallel-group{border:1px solid rgba(0,68,238,.35);border-radius:16px;padding:14px;margin:16px 0;background:rgba(0,68,238,.04)}.training-parallel-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;color:var(--blue);font-size:.88rem}.training-parallel-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.training-parallel-cards .training-exercise-card{margin:0;min-width:0}@media(max-width:680px){.training-parallel-cards{grid-template-columns:minmax(0,1fr)}.training-parallel-group{padding:10px}}
 </style>
-<link rel="stylesheet" href="insights.css?v=222"><link rel="stylesheet" href="portal.css?v=222"><link rel="stylesheet" href="motion.css?v=222">
+<link rel="stylesheet" href="insights.css?v=221"><link rel="stylesheet" href="portal.css?v=221"><link rel="stylesheet" href="motion.css?v=221">
 </head>
 <body>
 <div id="app">
@@ -957,7 +956,7 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
     </div>
     <div id="portal-callups" class="portal-view" hidden></div>
     <div id="portal-notices" class="portal-view" hidden></div>
-    <div id="portal-settings" class="portal-view" hidden><div class="card stack"><h2>Nire kontua</h2><button class="btn secondary" type="button" data-open-account="username">Erabiltzaile-izena aldatu</button><button class="btn secondary" type="button" data-open-account="password">Pasahitza aldatu</button><button class="btn secondary" type="button" data-open-sessions>Gailuetako saioak</button><button class="btn danger" type="button" data-open-account="delete">Kontua ezabatu</button><button class="btn secondary" id="portal-personal-stats-account" type="button" data-open-personal-stats hidden>Nire estatistikak</button><label>Hizkuntza<select data-language-select><option value="eu">Euskara</option><option value="es">Español</option></select></label><button class="btn secondary" id="portal-coach-mode" type="button">Entrenatzaile modura</button></div><div class="card"><h2>Itxura</h2><div class="theme-choices" role="group" aria-label="Kolore-modua"><button class="btn secondary theme-choice" id="portal-theme-light" type="button" data-theme-choice="light" aria-pressed="false">Modu argia</button><button class="btn secondary theme-choice" id="portal-theme-dark" type="button" data-theme-choice="dark" aria-pressed="true">Modu iluna</button></div></div><div class="card" id="player-push-settings" data-push-settings></div><div class="card"><div class="toolbar"><h2>Lagun-eskaerak</h2><button class="btn secondary" type="button" data-player-friends-refresh>Birkargatu</button></div><div id="portal-friend-requests"></div></div><div class="card" id="portal-install-card"><h2>Instalatu aplikazioa</h2><p class="muted">Gehitu 7metro hasierako pantailara, azkarrago sartzeko.</p><button class="btn" id="portal-install" type="button">Instalatu aplikazioa</button><p class="muted" id="portal-install-status" role="status"></p><details id="portal-install-help"><summary>Instalatzeko argibideak</summary><h3>Androiden</h3><ol class="steps"><li>Ireki PWA hau Chromen.</li><li>Sakatu menuan “Instalatu aplikazioa”.</li></ol><h3>iPhonen</h3><ol class="steps"><li>Ireki Safarin.</li><li>Sakatu Partekatu eta “Hasierako pantailara gehitu”.</li></ol><h3>Ordenagailuan</h3><p class="muted">Ireki Chromen edo Edgen, eta sakatu helbide-barrako instalatzeko ikonoa.</p></details></div><div class="portal-account-actions"><button class="btn secondary portal-logout" id="portal-logout" type="button">Saioa itxi</button></div></div>
+    <div id="portal-settings" class="portal-view" hidden><div class="card stack"><h2>Nire kontua</h2><button class="btn secondary" type="button" data-open-account="username">Erabiltzaile-izena aldatu</button><button class="btn secondary" type="button" data-open-account="password">Pasahitza aldatu</button><button class="btn danger" type="button" data-open-account="delete">Kontua ezabatu</button><button class="btn secondary" id="portal-personal-stats-account" type="button" data-open-personal-stats hidden>Nire estatistikak</button><label>Hizkuntza<select data-language-select><option value="eu">Euskara</option><option value="es">Español</option></select></label><button class="btn secondary" id="portal-coach-mode" type="button">Entrenatzaile modura</button></div><div class="card"><h2>Itxura</h2><div class="theme-choices" role="group" aria-label="Kolore-modua"><button class="btn secondary theme-choice" id="portal-theme-light" type="button" data-theme-choice="light" aria-pressed="false">Modu argia</button><button class="btn secondary theme-choice" id="portal-theme-dark" type="button" data-theme-choice="dark" aria-pressed="true">Modu iluna</button></div></div><div class="card" id="player-push-settings" data-push-settings></div><div class="card"><div class="toolbar"><h2>Lagun-eskaerak</h2><button class="btn secondary" type="button" data-player-friends-refresh>Birkargatu</button></div><div id="portal-friend-requests"></div></div><div class="card" id="portal-install-card"><h2>Instalatu aplikazioa</h2><p class="muted">Gehitu 7metro hasierako pantailara, azkarrago sartzeko.</p><button class="btn" id="portal-install" type="button">Instalatu aplikazioa</button><p class="muted" id="portal-install-status" role="status"></p><details id="portal-install-help"><summary>Instalatzeko argibideak</summary><h3>Androiden</h3><ol class="steps"><li>Ireki PWA hau Chromen.</li><li>Sakatu menuan “Instalatu aplikazioa”.</li></ol><h3>iPhonen</h3><ol class="steps"><li>Ireki Safarin.</li><li>Sakatu Partekatu eta “Hasierako pantailara gehitu”.</li></ol><h3>Ordenagailuan</h3><p class="muted">Ireki Chromen edo Edgen, eta sakatu helbide-barrako instalatzeko ikonoa.</p></details></div><div class="portal-account-actions"><button class="btn secondary portal-logout" id="portal-logout" type="button">Saioa itxi</button></div></div>
   </div>
 </section>
 
@@ -1172,7 +1171,6 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
         <div class="stack" style="margin-top:14px">
           <button class="btn secondary" id="change-team" type="button">Taldea aldatu</button>
           <form id="team-invite-form" class="stack"><div class="help-heading"><h2>Taldea partekatu</h2><button class="info-toggle" type="button" aria-expanded="false" aria-controls="help-text-22" aria-label="Taldea partekatu: informazioa"><span aria-hidden="true">i</span></button></div><p class="muted" id="help-text-22" hidden>Gonbidatu onartutako lagun bat talde honetara; gonbidapena onartzean taldeko datuak ikusiko ditu.</p><label>Lagunak<select id="team-invite-friend" required></select></label><button class="btn" type="submit">Taldeko gonbidapena bidali</button></form>
-          <details class="card" id="team-access-manager" hidden><summary><strong>Taldeko sarbideak</strong></summary><div class="stack"><button class="btn secondary" id="team-access-refresh" type="button">Birkargatu</button><p class="notice error" id="team-access-error" role="alert" hidden></p><ul class="list" id="team-access-members"></ul><h3>Gonbidapenak zain</h3><ul class="list" id="team-access-pending"></ul></div></details>
           <div>
             <div class="toolbar"><h2>Talde berrien gonbidapenak</h2><button class="btn secondary" id="team-invitations-refresh" type="button">Birkargatu</button></div>
             <ul id="team-module-invitations" class="list" data-team-invitations></ul>
@@ -1372,7 +1370,7 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
       <div class="card"><div class="help-heading"><h2>Hizkuntza</h2><button class="info-toggle" type="button" aria-expanded="false" aria-controls="help-text-25" aria-label="Hizkuntza: informazioa"><span aria-hidden="true">i</span></button></div><p class="muted" id="help-text-25" hidden>Aukera gailu honetan gordeko da.</p><label>Aplikazioaren hizkuntza<select id="language-select" data-language-select><option value="eu" lang="eu" translate="no">Euskara</option><option value="es" lang="es" translate="no">Español</option></select></label></div>
       <details class="card"><summary><strong>Kontua</strong><button class="info-toggle" type="button" aria-expanded="false" aria-controls="help-text-24" aria-label="Kontua: informazioa"><span aria-hidden="true">i</span></button></summary>
         <p class="muted" id="help-text-24" hidden>Saioa kudeatu.</p>
-        <button class="btn secondary" type="button" data-open-account="username">Erabiltzaile-izena aldatu</button><button class="btn secondary" type="button" data-open-account="password">Pasahitza aldatu</button><button class="btn secondary" type="button" data-open-sessions>Gailuetako saioak</button><button class="btn danger" type="button" data-open-account="delete">Kontua ezabatu</button>
+        <button class="btn secondary" type="button" data-open-account="username">Erabiltzaile-izena aldatu</button><button class="btn secondary" type="button" data-open-account="password">Pasahitza aldatu</button><button class="btn danger" type="button" data-open-account="delete">Kontua ezabatu</button>
         <button class="btn secondary" id="logout" type="button">Saioa itxi</button>
       </details>
       <details class="card"><summary><strong>PWA instalatu</strong></summary><button class="btn" id="install" type="button" hidden>Instalatu aplikazioa</button>
@@ -1387,13 +1385,6 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
   <dialog id="portal-event-dialog" class="attendance-dialog" aria-labelledby="portal-event-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="portal-event-title">Deialdia eta erantzunak</h2><button class="btn secondary" id="portal-event-close" type="button">Itxi</button></div><div class="toolbar"><p id="portal-event-name" class="muted"></p><button class="btn secondary" id="portal-event-refresh" type="button">Birkargatu</button></div><p id="portal-event-error" class="notice error" role="alert" hidden></p><div id="portal-event-content"></div></div></dialog>
   <dialog id="portal-response-dialog" class="attendance-dialog" aria-labelledby="portal-response-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="portal-response-title">Bertaratzea baieztatu</h2><button class="btn secondary" id="portal-response-close" type="button">Itxi</button></div><p id="portal-response-name" class="muted"></p><form id="portal-response-form" class="stack"><label class="hidden">Erantzuna<select id="portal-response-value" required><option value="yes">Banoa</option><option value="no">Ezin dut</option><option value="maybe">Zalantzan</option></select></label><div class="portal-answer-options" role="group" aria-label="Erantzuna"><button type="button" data-portal-answer="yes" aria-pressed="true">Banoa</button><button type="button" data-portal-answer="no" aria-pressed="false">Ezin dut</button><button type="button" data-portal-answer="maybe" aria-pressed="false">Zalantzan</button></div><details id="portal-response-note-details"><summary>Ohar bat gehitu</summary><label>Oharra (aukerakoa)<textarea id="portal-response-note" maxlength="500"></textarea></label></details><p class="muted">Erantzuna eta oharra entrenatzaileak ikusiko ditu.</p><p id="portal-response-error" class="notice error" role="alert" hidden></p><button class="btn" type="submit">Erantzuna gorde</button></form></div></dialog>
   <dialog id="board-fullscreen-dialog" aria-label="Ariketa-arbela"></dialog>
-  <dialog id="session-devices-dialog" class="attendance-dialog" aria-labelledby="session-devices-title">
-    <div class="attendance-dialog-inner">
-    <div class="attendance-dialog-head"><h2 id="session-devices-title">Gailuetako saioak</h2><button class="btn secondary" id="session-devices-close" type="button">Itxi</button></div>
-    <p id="session-devices-error" class="notice error" role="alert" hidden></p>
-    <ul class="list" id="session-devices-list"></ul>
-    </div>
-  </dialog>
   <dialog id="account-settings-dialog" class="attendance-dialog" aria-labelledby="account-settings-title">
     <div class="attendance-dialog-head"><h2 id="account-settings-title">Kontua editatu</h2><button class="btn secondary" id="account-settings-close" type="button">Itxi</button></div>
     <p id="account-settings-error" class="notice error" role="alert" hidden></p>
@@ -1462,25 +1453,22 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 <dialog id="offline-pending-dialog" class="attendance-dialog" aria-labelledby="offline-pending-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="offline-pending-title">Gordetzeko zain</h2><button class="btn secondary" id="offline-pending-close" type="button">Itxi</button></div><ul id="offline-pending-list" class="list"></ul><button class="btn secondary" id="offline-sync-retry" type="button">Berriro saiatu</button></div></dialog>
 <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" aria-label="Kargatzen" hidden><div class="loading-indicator-content"><span class="passes" aria-hidden="true"><i></i><i></i><i></i></span><span>Kargatzen…</span></div></div>
 </div>
-<script src="locales/es.js?v=222" defer></script>
-<script src="i18n.js?v=222" defer></script>
-<script src="training-time.js?v=222" defer></script>
-<script src="insights-data.js?v=222" defer></script>
-<script src="portal.js?v=222" defer></script>
-<script src="portal-events.js?v=222" defer></script>
-<script src="portal-calendar.js?v=222" defer></script>
-<script src="push.js?v=222" defer></script>
-<script src="motion.js?v=222" defer></script>
-<script src="offline.js?v=222" defer></script>
-<script src="paginated-data.js?v=222" defer></script>
-<script src="app.js?v=222" defer></script>
-<script src="team-security-ui.js?v=222" defer></script>
-<script src="session-security.js?v=222" defer></script>
-<script src="session-templates.js?v=222" defer></script>
-<script src="player-statistics.js?v=222" defer></script>
-<script src="weekly-training.js?v=222" defer></script>
-<script src="inbox.js?v=222" defer></script>
-<script src="report-pdf.js?v=222" defer></script>
-<script src="insights.js?v=222" defer></script>
+<script src="locales/es.js?v=221" defer></script>
+<script src="i18n.js?v=221" defer></script>
+<script src="training-time.js?v=221" defer></script>
+<script src="insights-data.js?v=221" defer></script>
+<script src="portal.js?v=221" defer></script>
+<script src="portal-events.js?v=221" defer></script>
+<script src="portal-calendar.js?v=221" defer></script>
+<script src="push.js?v=221" defer></script>
+<script src="motion.js?v=221" defer></script>
+<script src="offline.js?v=221" defer></script>
+<script src="app.js?v=221" defer></script>
+<script src="session-templates.js?v=221" defer></script>
+<script src="player-statistics.js?v=221" defer></script>
+<script src="weekly-training.js?v=221" defer></script>
+<script src="inbox.js?v=221" defer></script>
+<script src="report-pdf.js?v=221" defer></script>
+<script src="insights.js?v=221" defer></script>
 </body>
 </html>

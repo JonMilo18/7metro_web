@@ -2,19 +2,14 @@
   "name": "7metro-web",
   "private": true,
   "scripts": {
-    "test": "node --test backend/tests/*.test.cjs",
-    "check:backend": "deno cache --config backend/deno.json --frozen backend/metro-api.ts backend/push-entry.ts && deno check --config backend/deno.json --frozen backend/metro-api.ts backend/push-entry.ts",
-    "deploy:backend": "node scripts/deploy-backend.mjs"
+    "test": "node --test backend/tests/*.test.cjs"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.16",
-    "deno": "2.9.6",
     "jspdf": "4.2.1",
-    "postgres": "4.2.0",
-    "supabase": "2.119.0",
     "web-push": "4.0.0"
   }
 }

@@ -3,78 +3,64 @@ name: Publish 7metro PWA
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: 7metro-${{ github.ref }}
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install pinned dependencies
-        run: npm ci --ignore-scripts
-      - name: Validate frontend JavaScript
-        run: |
-          for file in *.js locales/es.js; do node --check "$file"; done
-      - name: Verify permissions and atomic database writes
-        run: npm test
-      - name: Verify frozen backend dependencies and types
-        run: npm run check:backend
-      - name: Check dependency vulnerabilities
-        run: npm audit --omit=optional --audit-level=high
-
-  backend:
-    needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: backend-production
-    steps:
-      - name: Check out verified source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Apply checked migrations and deploy API and push worker
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: npm run deploy:backend
-
   deploy:
-    needs: backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out verified source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Validate JavaScript
+        run: |
+          node --check motion.js
+          node --check offline.js
+          node --check session-templates.js
+          node --check training-time.js
+          node --check app.js
+          node --check i18n.js
+          node --check locales/es.js
+          node --check sw.js
+          node --check insights-data.js
+          node --check insights.js
+          node --check report-pdf.js
+          node --check portal.js
+          node --check portal-events.js
+          node --check portal-calendar.js
+          node --check push.js
+          node --check weekly-training.js
+          node --check inbox.js
+          node --check player-statistics.js
+
+      - name: Set up Node.js for backend tests
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Verify application data and backend actions
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
       - name: Prepare public files
         run: |
           mkdir -p _site
-          cp index.html team-security-ui.js paginated-data.js session-security.js training-time.js session-templates.js offline.js motion.js motion.css app.js i18n.js sw.js insights-data.js insights.js report-pdf.js insights.css portal.js portal-events.js portal-calendar.js push.js weekly-training.js inbox.js player-statistics.js portal.css manifest.json manifest.webmanifest _site/
+          cp index.html training-time.js session-templates.js offline.js motion.js motion.css app.js i18n.js sw.js insights-data.js insights.js report-pdf.js insights.css portal.js portal-events.js portal-calendar.js push.js weekly-training.js inbox.js player-statistics.js portal.css manifest.json manifest.webmanifest _site/
           cp -R icons irudiak locales vendor _site/
 
       - name: Configure Pages

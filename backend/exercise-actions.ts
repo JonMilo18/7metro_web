@@ -2,7 +2,7 @@ export const exerciseEditActions = new Set(["pwa_get_exercise", "pwa_update_exer
 export async function handleExerciseEdit(payload: Record<string, any>, supabase: any, userId: number, respond: any) {
   const teamId = Number(payload.team_id), id = Number(payload.id), update = payload.action === "pwa_update_exercise";
   if (!exerciseEditActions.has(payload.action) || !Number.isSafeInteger(teamId) || teamId < 1 || !Number.isSafeInteger(id) || id < 1) return respond(400, { error: "Ariketa edo taldea ez da baliozkoa" });
-  let data: Record<string, any> | null = null;
+  let data = null;
   if (update) {
     const name = typeof payload.izena === "string" ? payload.izena.trim() : "";
     const count = payload.jokalari_kopurua == null ? null : Number(payload.jokalari_kopurua);

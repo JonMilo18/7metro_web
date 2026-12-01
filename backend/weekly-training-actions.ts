@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
+=======
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+>>>>>>> parent of 0191cc7 (Backendaren segurtasuna, saioak eta hedapena sendotu)
 
 export const weeklyTrainingActions = new Set([
   "weekly_training_get", "weekly_training_save", "weekly_training_publish",

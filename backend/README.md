@@ -1,5 +1,6 @@
 # Entrenamenduak editatu eta bikoiztu
 
+<<<<<<< HEAD
 ## Backendaren hedapen egiaztatua
 
 `backend/migrations` da migrazioen iturri bertsionatu nagusia. `npm run check:backend`
@@ -50,6 +51,8 @@ txandakatzen du, TLS egiaztatua eta baimenak probatzen ditu, eta konexioa Supaba
 sekretuetan gordetzen du, kredentzialak erakutsi gabe. Lehen aldian rol-migrazioa
 aplikatu behar da (`--migrate-only`) komando hori exekutatu aurretik.
 
+=======
+>>>>>>> parent of 0191cc7 (Backendaren segurtasuna, saioak eta hedapena sendotu)
 ## Sinkronizazioaren eta autentifikazioaren segurtasuna
 
 APIaren sarrera bertsionatua `metro-api.ts` da. Supabaseko

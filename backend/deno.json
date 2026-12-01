@@ -1,9 +1,0 @@
-{
-  "lock": "deno.lock",
-  "nodeModulesDir": "auto",
-  "compilerOptions": {
-    "strict": true,
-    "noImplicitAny": false,
-    "checkJs": false
-  }
-}

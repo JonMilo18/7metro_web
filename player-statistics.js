@@ -17,35 +17,35 @@
 
   async function refreshCoach() {
     if (!token || !teamId || document.body.classList.contains("player-mode") || (coach.busy && coach.team === teamId)) return;
-    var sequence = ++coach.sequence, currentTeam = teamId, sessionToken = sessionIdentity();
+    var sequence = ++coach.sequence, currentTeam = teamId, sessionToken = token;
     if (coach.team !== teamId) { coach.enabled = false; coach.version = 0; }
     coach.team = teamId; coach.busy = true; coach.message = t("Kargatzen..."); renderCoach();
     try {
       var result = await request({ action: "player_stats_settings", team_id: currentTeam });
-      if (sequence !== coach.sequence || currentTeam !== teamId || sessionIdentity() !== sessionToken) return;
+      if (sequence !== coach.sequence || currentTeam !== teamId || token !== sessionToken) return;
       coach.enabled = result.enabled; coach.version = result.version;
       coach.message = t(coach.enabled ? "Jokalarien estatistikak aktibatuta" : "Jokalarien estatistikak desaktibatuta");
     } catch (error) {
-      if (sequence === coach.sequence && currentTeam === teamId && sessionIdentity() === sessionToken) coach.message = error.message;
+      if (sequence === coach.sequence && currentTeam === teamId && token === sessionToken) coach.message = error.message;
     } finally {
-      if (sequence === coach.sequence && currentTeam === teamId && sessionIdentity() === sessionToken) { coach.busy = false; renderCoach(); }
+      if (sequence === coach.sequence && currentTeam === teamId && token === sessionToken) { coach.busy = false; renderCoach(); }
     }
   }
 
   async function savePermission(enabled) {
     if (coach.busy || coach.team !== teamId) return;
-    var sequence = ++coach.sequence, currentTeam = teamId, sessionToken = sessionIdentity();
+    var sequence = ++coach.sequence, currentTeam = teamId, sessionToken = token;
     var previous = coach.enabled;
     coach.enabled = enabled; coach.busy = true; coach.message = t("Gordetzen..."); renderCoach();
     try {
       var result = await request({ action: "player_stats_save_settings", team_id: currentTeam, enabled: enabled, version: coach.version });
-      if (sequence !== coach.sequence || currentTeam !== teamId || sessionIdentity() !== sessionToken) return;
+      if (sequence !== coach.sequence || currentTeam !== teamId || token !== sessionToken) return;
       coach.enabled = result.enabled; coach.version = result.version;
       coach.message = t(coach.enabled ? "Jokalarien estatistikak aktibatuta" : "Jokalarien estatistikak desaktibatuta");
     } catch (error) {
-      if (sequence === coach.sequence && currentTeam === teamId && sessionIdentity() === sessionToken) { coach.enabled = previous; coach.message = error.message; }
+      if (sequence === coach.sequence && currentTeam === teamId && token === sessionToken) { coach.enabled = previous; coach.message = error.message; }
     } finally {
-      if (sequence === coach.sequence && currentTeam === teamId && sessionIdentity() === sessionToken) { coach.busy = false; renderCoach(); }
+      if (sequence === coach.sequence && currentTeam === teamId && token === sessionToken) { coach.busy = false; renderCoach(); }
     }
   }
 
@@ -68,17 +68,17 @@
 
   async function refreshPlayer() {
     if (!token || !portalState.playerId || !document.body.classList.contains("player-mode")) return;
-    var id = portalState.playerId, sessionToken = sessionIdentity();
+    var id = portalState.playerId, sessionToken = token;
     if (player.id !== id) { hidePlayerStats(); player.id = id; player.period = "all"; }
     var sequence = ++player.statusSequence;
     try {
       var result = await request({ action: "player_stats_status", player_id: id });
-      if (sequence !== player.statusSequence || id !== portalState.playerId || sessionIdentity() !== sessionToken) return;
+      if (sequence !== player.statusSequence || id !== portalState.playerId || token !== sessionToken) return;
       player.enabled = result.enabled === true;
       if (!player.enabled) hidePlayerStats();
       renderEntry();
     } catch (error) {
-      if (sequence === player.statusSequence && id === portalState.playerId && sessionIdentity() === sessionToken) hidePlayerStats();
+      if (sequence === player.statusSequence && id === portalState.playerId && token === sessionToken) hidePlayerStats();
     }
   }
 
@@ -114,7 +114,7 @@
 
   async function open() {
     if (!token || !portalState.playerId || player.busy) return;
-    var id = portalState.playerId, sessionToken = sessionIdentity(), sequence = ++player.statsSequence;
+    var id = portalState.playerId, sessionToken = token, sequence = ++player.statsSequence;
     player.statusSequence++;
     player.id = id; player.busy = true; player.data = null; player.limit = 10;
     portalSetTab("stats");
@@ -123,13 +123,13 @@
     $("portal-personal-stats-period").disabled = true;
     try {
       var result = await request({ action: "player_stats_get", player_id: id, period: player.period });
-      if (sequence !== player.statsSequence || id !== portalState.playerId || sessionIdentity() !== sessionToken) return;
+      if (sequence !== player.statsSequence || id !== portalState.playerId || token !== sessionToken) return;
       player.enabled = true; player.data = result; renderEntry(); renderStats();
     } catch (error) {
-      if (sequence !== player.statsSequence || id !== portalState.playerId || sessionIdentity() !== sessionToken) return;
+      if (sequence !== player.statsSequence || id !== portalState.playerId || token !== sessionToken) return;
       hidePlayerStats(); notify(error.message, "error");
     } finally {
-      if (id === portalState.playerId && sessionIdentity() === sessionToken) { player.busy = false; $("portal-personal-stats-period").disabled = false; }
+      if (id === portalState.playerId && token === sessionToken) { player.busy = false; $("portal-personal-stats-period").disabled = false; }
     }
   }
 

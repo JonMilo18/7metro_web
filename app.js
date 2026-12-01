@@ -38,7 +38,6 @@ try {
   localStorage.removeItem("7metro-supabase-key");
 } catch (error) { console.error(t("Ezin izan da konexio-ezarpen zaharrak garbitu"), error); }
 var token = readStore("7metro-supabase-token");
-function sessionIdentity() { return window.SessionSecurity ? window.SessionSecurity.identity() : token; }
 var userName = readStore("7metro-username");
 var user = userName ? { izena: userName } : null, teamId = Number(readStore("7metro-team-id")) || 0, team = null;
 var teams = [], tables = {}, players = [], exercises = [], sessions = [], matches = [];
@@ -223,19 +222,13 @@ async function request(payload, anonymous) {
 }
 
 async function requestImpl(payload, anonymous, signal) {
-  if (["team_snapshot", "pwa_snapshot"].includes(payload.action) && window.PagedData) return window.PagedData.snapshot(payload, signal);
-  if (!anonymous && !["session_rotate", "pwa_logout"].includes(payload.action) && window.SessionSecurity) await window.SessionSecurity.prepare(signal);
-  var encodedBody = JSON.stringify(payload);
-  if (new TextEncoder().encode(encodedBody).byteLength > 2 * 1024 * 1024) {
-    var oversized = new Error(t("Eskaeraren datuak handiegiak dira")); oversized.status = 413; throw oversized;
-  }
   var sessionToken = token;
   var headers = { "Accept": "application/json", "Content-Type": "application/json", "apikey": apiKey };
   if (token && !anonymous) headers["x-7metro-session"] = token;
   var response;
   try {
     response = await fetch(endpoint(), {
-      method: "POST", headers: headers, body: encodedBody, cache: "no-store", signal: signal
+      method: "POST", headers: headers, body: JSON.stringify(payload), cache: "no-store", signal: signal
     });
   } catch (error) {
     var networkError = new Error(t("Ezin da konektatu. Egiaztatu Interneteko konexioa."));
@@ -256,7 +249,6 @@ async function requestImpl(payload, anonymous, signal) {
     token = "";
     user = null;
     localStorage.removeItem("7metro-supabase-token");
-    localStorage.removeItem("7metro-session-rotation");
     localStorage.removeItem("7metro-username");
     showLogin();
     var expired = new Error(t("Online saioa iraungi da; hasi saioa berriro")); expired.status = 401; throw expired;
@@ -267,16 +259,6 @@ async function requestImpl(payload, anonymous, signal) {
     }
     var failure = new Error(I18n.serverMessage(result.error) || (t("Supabase errorea (") + response.status + ")"));
     failure.status = response.status; throw failure;
-  }
-  if (["my_trainings", "shared_trainings"].includes(payload.action) && !payload.before_id) {
-    var next = result.next_before_id, seen = new Set();
-    while (next != null) {
-      if (seen.has(next)) throw new Error(t("Datuak ez dira baliozkoak"));
-      seen.add(next);
-      var page = await requestImpl(Object.assign({}, payload, { before_id: next }), anonymous, signal);
-      result.trainings = result.trainings.concat(page.trainings); next = page.next_before_id;
-    }
-    delete result.next_before_id;
   }
   return result;
 }
@@ -362,7 +344,6 @@ function updateTeamManagementControls() {
   $("rename-team").disabled = !isOwner;
   $("delete-team").disabled = !isOwner;
   $("team-management-note").hidden = !selected || isOwner;
-  document.dispatchEvent(new Event("7metro-team-permissions"));
 }
 
 var teamInvitations = null;
@@ -434,7 +415,6 @@ async function openTeam(id) {
   }
   team = selected;
   teamId = Number(selected.id_taldea);
-  document.dispatchEvent(new Event("7metro-team-permissions"));
   await refreshAll();
   scoreRead();
   scoreRender();
@@ -3915,7 +3895,6 @@ $("login-form").addEventListener("submit", async function (event) {
   } catch (error) {
     token = "";
     localStorage.removeItem("7metro-supabase-token");
-    localStorage.removeItem("7metro-session-rotation");
     notify(error.message, "error");
   } finally { button.disabled = false; }
 });
@@ -3949,7 +3928,7 @@ function updateAccountUser(accountUser) {
 document.querySelectorAll("[data-open-account]").forEach(function (button) {
   button.addEventListener("click", async function () {
     if (!token || $("account-settings-dialog").open) return;
-    var sequence = ++accountSettingsSequence, sessionToken = sessionIdentity();
+    var sequence = ++accountSettingsSequence, sessionToken = token;
     accountSettingsBusy = "load";
     var passwordMode = button.dataset.openAccount === "password";
     var deleteMode = button.dataset.openAccount === "delete";
@@ -3966,7 +3945,7 @@ document.querySelectorAll("[data-open-account]").forEach(function (button) {
     $("account-settings-dialog").showModal();
     try {
       var result = await request({ action: deleteMode ? "account_delete_preview" : "account_get" });
-      if (sequence !== accountSettingsSequence || sessionIdentity() !== sessionToken) return;
+      if (sequence !== accountSettingsSequence || token !== sessionToken) return;
       updateAccountUser(result.user);
       accountExpectedUsername = result.user.izena;
       $("account-settings-username").value = result.user.izena;
@@ -4022,7 +4001,7 @@ document.querySelectorAll("#account-settings-form,#account-password-form").forEa
       $("account-settings-confirm").reportValidity();
       return;
     }
-    var sequence = accountSettingsSequence, sessionToken = sessionIdentity();
+    var sequence = accountSettingsSequence, sessionToken = token;
     accountSettingsBusy = "save";
     this.inert = true;
     $("account-settings-loading").textContent = t("Gordetzen...");
@@ -4033,7 +4012,7 @@ document.querySelectorAll("#account-settings-form,#account-password-form").forEa
       var result = await request({ action: "account_update", expected_username: accountExpectedUsername,
         username: passwordMode ? accountExpectedUsername : $("account-settings-username").value,
         current_password: this.elements.current_password.value, new_password: password });
-      if (sequence !== accountSettingsSequence || sessionIdentity() !== sessionToken) return;
+      if (sequence !== accountSettingsSequence || token !== sessionToken) return;
       updateAccountUser(result.user);
       $("account-settings-dialog").close();
       notify(t("Kontuaren aldaketak gorde dira"), "success");
@@ -4066,7 +4045,7 @@ $("account-delete-form").addEventListener("submit", async function (event) {
     $("account-delete-confirmation").reportValidity();
     return;
   }
-  var sequence = accountSettingsSequence, sessionToken = sessionIdentity();
+  var sequence = accountSettingsSequence, sessionToken = token;
   accountSettingsBusy = "save"; this.inert = true;
   $("account-settings-close").disabled = true;
   $("account-settings-error").hidden = true;
@@ -4076,10 +4055,10 @@ $("account-delete-form").addEventListener("submit", async function (event) {
     await request({ action: "account_delete", current_password: this.elements.current_password.value,
       confirmation: confirmation, preview: accountDeletionPreview });
     if (window.AppOffline) await window.AppOffline.deleteAccount().catch(function () {});
-    if (sequence !== accountSettingsSequence || sessionIdentity() !== sessionToken) return;
+    if (sequence !== accountSettingsSequence || token !== sessionToken) return;
     try {
       localStorage.removeItem(portalModeKey());
-      ["7metro-supabase-token", "7metro-session-rotation", "7metro-username", "7metro-team-id"].forEach(function (key) { localStorage.removeItem(key); });
+      ["7metro-supabase-token", "7metro-username", "7metro-team-id"].forEach(function (key) { localStorage.removeItem(key); });
       teams.forEach(function (item) { localStorage.removeItem("7metro-scoreboard-" + item.id_taldea); });
     } catch (error) { /* The deleted account is already inaccessible on the server. */ }
     token = ""; user = null; userName = ""; team = null; teamId = 0;
@@ -5281,7 +5260,6 @@ $("team-invite-form").addEventListener("submit", async function (event) {
   try {
     await request({ action: "team_invite", team_id: teamId, username: String(friend.username || "").trim().toLowerCase() });
     $("team-invite-friend").value = "";
-    document.dispatchEvent(new Event("7metro-team-permissions"));
     notify(t("Taldeko gonbidapena bidali da"), "success");
   } catch (error) { notify(error.message, "error"); }
 });
@@ -5294,7 +5272,6 @@ $("logout").addEventListener("click", async function () {
   catch (error) { logoutError = error; }
   token = ""; user = null; team = null; teamId = 0;
   localStorage.removeItem("7metro-supabase-token");
-  localStorage.removeItem("7metro-session-rotation");
   localStorage.removeItem("7metro-username");
   localStorage.removeItem("7metro-team-id");
   showLogin();
