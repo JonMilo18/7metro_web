@@ -10,7 +10,7 @@ const { PGlite } = require('@electric-sql/pglite');
 const context = { crypto: crypto.webcrypto, Uint8Array, TextEncoder, btoa, console };
 vm.createContext(context);
 const source = stripTypeScriptTypes(fs.readFileSync(path.join(__dirname, '../login-actions.ts'), 'utf8'));
-vm.runInContext(source.replace(/^import .*;\r?\n/gm, '').replace('export ', '') + '\nthis.login = login;', context);
+vm.runInContext(source.replace(/^import .*;\r?\n/gm, '').replace(/export /g, '') + '\nthis.login = login;', context);
 const respond = (status, body) => ({ status, body });
 const credentials = { p_usuario: 'coach', p_pasahitza: 'fixture-password' };
 
@@ -20,7 +20,7 @@ test('persistent and ordinary logins store hashed tokens with the requested life
     await db.exec('CREATE TABLE api_sessions(token_hash text PRIMARY KEY, user_id integer, expires_at double precision NOT NULL)');
     let inserted;
     const client = {
-      rpc: async () => ({ data: true }),
+      rpc: async (name) => ({ data: name === 'consume_auth_attempt' ? { allowed: true } : true }),
       from(table) {
         if (table === 'erabiltzaileak') {
           return { select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: { id_erabiltzailea: 1, izena: 'coach' } }) };
@@ -55,7 +55,7 @@ test('persistent and ordinary logins store hashed tokens with the requested life
 
 test('persistent sessions require valid credentials and an explicit boolean choice', async () => {
   let attempts = 0;
-  const client = { rpc: async () => { attempts++; return { data: false }; } };
+  const client = { rpc: async (name) => { if (name === 'consume_auth_attempt') return { data: { allowed: true } }; attempts++; return { data: false }; } };
   assert.equal((await context.login({ ...credentials, p_keep_signed_in: 'true' }, client, respond)).status, 400);
   assert.equal(attempts, 0);
   assert.equal((await context.login({ ...credentials, p_keep_signed_in: true }, client, respond)).status, 401);

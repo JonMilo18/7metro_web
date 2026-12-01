@@ -1,7 +1,23 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+export async function checkAuthRateLimit(supabase: SupabaseClient, username: string, action: string,
+  request: Request | undefined, respond: (status: number, body: unknown) => Response): Promise<Response | null> {
+  const hash = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(value)))).map(byte => byte.toString(16).padStart(2, "0")).join("");
+  // Network headers are only an additional throttle. The authoritative account
+  // limit is always applied, even if a caller changes a forwarded address.
+  const network = (request?.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown").slice(0, 100);
+  const { data, error } = await supabase.rpc("consume_auth_attempt", {
+    p_account_hash: await hash(username.trim().toLowerCase()), p_network_hash: await hash(network), p_action: action,
+  });
+  if (error || typeof data?.allowed !== "boolean") return respond(503, { error: "Ezin da saioa hasi une honetan; saiatu berriro" });
+  if (!data.allowed) return respond(429, { error: "Saiakera gehiegi egin dituzu; itxaron berriro saiatu aurretik",
+    retry_after: Math.max(1, Math.min(900, Number(data.retry_after) || 900)) });
+  return null;
+}
+
 export async function login(payload: Record<string, unknown>, supabase: SupabaseClient,
-  jsonResponse: (status: number, body: unknown) => Response): Promise<Response> {
+  jsonResponse: (status: number, body: unknown) => Response, request?: Request): Promise<Response> {
   if (typeof payload.p_usuario !== "string" || typeof payload.p_pasahitza !== "string") {
     return jsonResponse(404, { error: "Ekintza hori ez da ezagutzen; eguneratu metro-api funtzioa" });
   }
@@ -20,6 +36,8 @@ export async function login(payload: Record<string, unknown>, supabase: Supabase
     return jsonResponse(400, { error: "Usuario o contraseña no válidos" });
   }
 
+  const limited = await checkAuthRateLimit(supabase, username, "login", request, jsonResponse);
+  if (limited) return limited;
   const { data, error } = await supabase.rpc("verificar_login_7metro", {
     p_usuario: username,
     p_pasahitza: password,

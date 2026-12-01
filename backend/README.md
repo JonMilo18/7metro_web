@@ -1,5 +1,31 @@
 # Entrenamenduak editatu eta bikoiztu
 
+## Sinkronizazioaren eta autentifikazioaren segurtasuna
+
+APIaren sarrera bertsionatua `metro-api.ts` da. Supabaseko
+`functions/metro-api/index.ts` fitxategiak hau inportatzen du:
+`import "../../../pwa/7metro_web/backend/metro-api.ts";`.
+Horrela, segurtasun-egiaztapenak eta ekintzen bideratzea repositorio berean geratzen dira.
+
+Aplikatu `migrations/20261201140000_secure_sync.sql` eta
+`migrations/20261201141000_auth_rate_limits.sql`, eta hedatu `metro-api`.
+`sync-actions.ts` moduluak erabiltzailea APIko saio egiaztatutik hartzen du.
+`sync_authorized_rows` RPCak egungo taldekidetza, taldearen jabearen rola eta
+aurreko zein helmugako loturak egiaztatzen ditu transakzio berean. Sortzailea
+izateak ez du taldeko sarbidea ordezten. Taldeari lotutako erregistro bat ezin
+da beste talde batera mugitu edo taldetik askatu sinkronizazio arruntaren bidez.
+Editoreek ezin dituzte taldearen jabearen ezarpenak aldatu. Taldekidetzaren
+ezabatzeek eta rol-aldaketek idazketa bukatu arte itxaroten dute.
+
+Loginak 10 saiakera onartzen ditu kontuko 15 minutuan; erregistroak 5.
+Sareko eta muga orokorreko kontagailu osagarriak ere badaude. Sareko goiburuak
+aldatzeak ez du kontuko muga saihesten. Kontagailuak datu-basean atomikoki
+eguneratzen dira, pasahitza egiaztatu aurretik. Blokeoak ez dira luzatzen
+eskaera berriekin; 429 erantzunak `Retry-After` goiburua ematen du. Kontagailua
+erabilgarri ez badago, APIak 503 ematen du, muga saltatu gabe. Erabiltzailearen
+izenaren eta sarearen hashak gordetzen dira, pasahitzik gabe. RPC eta taula
+berriak ez daude `anon` edo `authenticated` rolentzat erabilgarri.
+
 ## Konexiorik gabeko gordetzeak
 
 Aplikatu `migrations/20261114160000_offline_operations.sql`, aurreko
