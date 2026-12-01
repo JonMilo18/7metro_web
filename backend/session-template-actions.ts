@@ -12,8 +12,10 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
   if (action === "save" || create) {
     const source = create ? payload : payload.session;
     const raw = payload.exercises;
+    const duration = create ? source?.iraupena_minutuak : payload.total_minutes;
     if (!source || typeof source !== "object" || Array.isArray(source) || !Array.isArray(raw) || raw.length > 1000 ||
         typeof source.lekua !== "string" || source.lekua.length > 250 || typeof source.helburu_taktikoa !== "string" || source.helburu_taktikoa.length > 250 ||
+        (duration != null && (!Number.isInteger(duration) || duration < 0 || duration > 999)) ||
         (action === "save" && (typeof payload.name !== "string" || !payload.name.trim() || payload.name.trim().length > 120 || !Number.isInteger(payload.total_minutes) || payload.total_minutes < 0 || payload.total_minutes > 999)) ||
         (create && (typeof source.data_ordua !== "string" || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(source.data_ordua) || !Number.isFinite(Date.parse(source.data_ordua))))) {
       return respond(400, { error: "Txantiloiaren datuak ez dira baliozkoak" });
@@ -31,7 +33,8 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
     const micro = source.id_mikroziklo == null ? null : Number(source.id_mikroziklo);
     if (create && micro !== null && (!Number.isSafeInteger(micro) || micro < 1)) return respond(400, { error: "Mikrozikloa ez da baliozkoa" });
     normalized = { session: { lekua: source.lekua, helburu_taktikoa: source.helburu_taktikoa,
-      ...(create ? { data_ordua: source.data_ordua, id_mikroziklo: micro } : {}) }, details,
+      ...(create ? { data_ordua: source.data_ordua, id_mikroziklo: micro,
+        ...(duration == null ? {} : { iraupena_minutuak: duration }) } : {}) }, details,
       ...(create ? {} : { name: payload.name.trim(), total_minutes: payload.total_minutes }) };
   }
   const { data, error } = await supabase.rpc("session_template_action", { p_user_id: userId, p_team_id: teamId, p_action: action, p_payload: payload, p_data: normalized });

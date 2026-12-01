@@ -1,5 +1,12 @@
 "use strict";
 
+// Keep scrolling the page without accidentally changing a focused number field.
+document.addEventListener("wheel", function (event) {
+  if (event.target instanceof HTMLInputElement && event.target.type === "number" && document.activeElement === event.target) {
+    event.target.blur();
+  }
+}, { capture: true, passive: true });
+
 // Safari can ignore viewport zoom restrictions. Block its pinch gestures as
 // well as multi-touch browser zoom, while preserving one-finger scrolling.
 (function () {
@@ -1343,7 +1350,8 @@ async function openSessionEditor(id, duplicate) {
     var micro = result.session.id_mikroziklo == null ? "" : String(result.session.id_mikroziklo);
     // A deleted cycle does not prevent recovering the rest of the training.
     $("session-micro").value = micro;
-    $("session-total-minutes").value = Math.min(999, TrainingTime.duration(sessionSelection)) || 90;
+    $("session-total-minutes").value = result.session.iraupena_minutuak != null
+      ? result.session.iraupena_minutuak : Math.min(999, TrainingTime.duration(sessionSelection)) || 90;
     $("session-group-preset").value = "Beroketa"; $("session-group-custom").value = "";
     $("session-group-custom").classList.add("hidden");
     renderSessionPicker(); sessionCleanDraft = sessionDraftValue();
@@ -1745,7 +1753,7 @@ function renderSavedSession(sessionId) {
   }).sort(function (a, b) {
     return Number(a.ordena || 0) - Number(b.ordena || 0) || Number(a.id_xehetasuna || 0) - Number(b.id_xehetasuna || 0);
   });
-  var totalMinutes = TrainingTime.duration(details);
+  var totalMinutes = session.iraupena_minutuak != null ? session.iraupena_minutuak : TrainingTime.duration(details);
   var scheduleByDetail = new Map();
   TrainingTime.blocks(details).forEach(function (block) { block.entries.forEach(function (entry) { scheduleByDetail.set(entry, block); }); });
   var exerciseCount = details.filter(function (item) { return item.id_ariketa != null; }).length;
@@ -1838,7 +1846,7 @@ function renderSessions() {
     var month = item.valid ? I18n.language() === "eu" ? PLAN_MONTHS[date.getMonth()].slice(0, 3) : date.toLocaleDateString(I18n.locale(), { month: "short" }) : "";
     var dateLabel = item.valid ? (I18n.language() === "eu" ? date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear() : date.toLocaleDateString(I18n.locale(), { day: "numeric", month: "short", year: "numeric" })) + ' · ' + String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0') : t("Data zehaztu gabe");
     var exercises = item.entries.filter(function (entry) { return entry.id_ariketa != null; });
-    var minutes = TrainingTime.duration(item.entries);
+    var minutes = session.iraupena_minutuak != null ? session.iraupena_minutuak : TrainingTime.duration(item.entries);
     return heading + '<li class="item session-list-card" data-session-card="' + Number(session.id_saio) + '"><div class="session-card-main"><span class="session-card-day" aria-hidden="true"><strong>' + (item.valid ? date.getDate() : '&mdash;') + '</strong><small>' + esc(month) + '</small></span><div class="item-main"><button class="session-card-title" type="button" data-view-session="' + Number(session.id_saio) + '">' + esc(session.helburu_taktikoa || t("Entrenamendua")) + '</button><small class="session-card-date">' + esc(dateLabel) + '</small>' + (session.lekua ? '<small class="session-card-place">' + esc(session.lekua) + '</small>' : '') + '</div></div><div class="session-card-meta"><span>' + exercises.length + esc(t(" ariketa")) + '</span>' + (minutes ? '<span>' + minutes + ' min</span>' : '') + '</div>' +
       (names.length ? '<p class="session-card-exercises" title="' + esc(names.join(", ")) + '">' + esc(names.join(", ")) + '</p>' : '') +
       '<details class="session-options"><summary>' + esc(t("Aukerak")) + '</summary><div class="session-actions"><button class="btn secondary" type="button" data-view-session="' +
@@ -4636,7 +4644,8 @@ $("session-form").addEventListener("submit", async function (event) {
     operation_id: sessionEditor.operationId,
     action: mode === "edit" ? "pwa_update_session" : mode === "duplicate" ? "pwa_duplicate_session" : "pwa_create_session",
     team_id: sourceTeam, data_ordua: $("session-date").value, lekua: $("session-place").value,
-    helburu_taktikoa: $("session-goal").value, id_mikroziklo: numberOrNull($("session-micro").value), exercises: exerciseList
+    helburu_taktikoa: $("session-goal").value, id_mikroziklo: numberOrNull($("session-micro").value),
+    iraupena_minutuak: Number($("session-total-minutes").value), exercises: exerciseList
   };
   if (sessionEditor.templateId && mode === "create") payload.template_id = sessionEditor.templateId;
   if (source) { payload.id = Number(source.id_saio); payload.source_id = Number(source.id_saio); payload.snapshot = sessionEditor.snapshot; }

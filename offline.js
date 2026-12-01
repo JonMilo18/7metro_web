@@ -295,7 +295,7 @@
       });
       applyDraft({ editor: { mode: payload.action === "pwa_update_session" ? "edit" : payload.action === "pwa_duplicate_session" ? "duplicate" : "create",
         source: payload.id ? { id_saio: payload.id } : null, snapshot: payload.snapshot || null, templateId: payload.template_id || null }, selection: selection,
-        fields: { date: payload.data_ordua, place: payload.lekua, goal: payload.helburu_taktikoa || "", micro: payload.id_mikroziklo || "", minutes: 90 } });
+        fields: { date: payload.data_ordua, place: payload.lekua, goal: payload.helburu_taktikoa || "", micro: payload.id_mikroziklo || "", minutes: payload.iraupena_minutuak != null ? payload.iraupena_minutuak : 90 } });
       $("offline-pending-dialog").close();
       await saveDraftNow();
     }

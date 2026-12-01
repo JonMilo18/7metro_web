@@ -53,8 +53,10 @@ export async function handleSessionAction(
   const goal = typeof payload.helburu_taktikoa === "string" ? payload.helburu_taktikoa : "";
   const micro = payload.id_mikroziklo == null ? null : Number(payload.id_mikroziklo);
   const raw = payload.exercises;
+  const duration = payload.iraupena_minutuak;
   if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(date) || !Number.isFinite(Date.parse(date)) ||
     place.length > 250 || goal.length > 250 ||
+    (duration != null && (!Number.isInteger(duration) || Number(duration) < 0 || Number(duration) > 999)) ||
     (micro !== null && (!Number.isSafeInteger(micro) || micro < 1)) ||
     !Array.isArray(raw) || raw.length > 1000) {
     return jsonResponse(400, { error: "Entrenamenduaren data edo ariketa-zerrenda ez da baliozkoa" });
@@ -87,13 +89,15 @@ export async function handleSessionAction(
   if (payload.operation_id !== undefined) {
     return await offlineOperation(payload, supabase, teamId, userId, jsonResponse, {
       source_id: sourceId, expected: snapshot,
-      session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro },
+      session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro,
+        ...(duration == null ? {} : { iraupena_minutuak: duration }) },
       details,
     }) as Response;
   }
   const { data, error } = await supabase.rpc("save_team_session", {
     p_team_id: teamId, p_user_id: userId, p_source_id: sourceId, p_duplicate: duplicate,
-    p_session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro },
+    p_session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro,
+      ...(duration == null ? {} : { iraupena_minutuak: duration }) },
     p_details: details, p_expected: snapshot,
   });
   if (error) {
