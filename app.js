@@ -222,6 +222,7 @@ async function request(payload, anonymous) {
 }
 
 async function requestImpl(payload, anonymous, signal) {
+  if (["team_snapshot", "pwa_snapshot"].includes(payload.action) && window.PagedData) return window.PagedData.snapshot(payload, signal);
   var sessionToken = token;
   var headers = { "Accept": "application/json", "Content-Type": "application/json", "apikey": apiKey };
   if (token && !anonymous) headers["x-7metro-session"] = token;

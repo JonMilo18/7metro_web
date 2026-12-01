@@ -3,11 +3,7 @@ import { sessionTemplateActions, handleSessionTemplateAction } from "./session-t
 import { syncRows } from "./sync-actions.ts";
 import { offlineOperation } from "./offline-actions.ts";
 import { accountActions, handleAccountAction } from "./account-actions.ts";
-<<<<<<< HEAD
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
-=======
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
->>>>>>> parent of 0191cc7 (Backendaren segurtasuna, saioak eta hedapena sendotu)
 import { playerStatisticsActions, handlePlayerStatisticsAction } from "./player-statistics-actions.ts";
 import { inboxActions, handleInboxAction } from "./inbox-actions.ts";
 import { weeklyTrainingActions, handleWeeklyTrainingAction } from "./weekly-training-actions.ts";
@@ -236,7 +232,7 @@ Deno.serve(async (request: Request) => {
     "my_trainings", "training_share", "shared_trainings",
   ]);
   const teamActions = new Set([
-    "teams_list", "team_create", "team_invite", "team_invitations",
+    "team_snapshot_page", "teams_list", "team_create", "team_invite", "team_invitations",
     "team_invitation_answer", "team_snapshot", "team_members",
     "team_member_remove", "team_delete", "team_rename",
     "pwa_snapshot", "pwa_logout", "pwa_create_player", "pwa_update_player", "pwa_delete_player",
@@ -280,6 +276,19 @@ Deno.serve(async (request: Request) => {
         if (error) return jsonResponse(500, { error: "Ezin izan da saioa itxi" });
       }
       return jsonResponse(200, { ok: true });
+    }
+
+    if (payload.action === "team_snapshot_page") {
+      const teamId = Number(payload.team_id);
+      if (!Number.isSafeInteger(teamId) || teamId < 1 || typeof payload.table !== "string") {
+        return jsonResponse(400, { error: "Taldea ez da baliozkoa" });
+      }
+      const { data, error } = await supabase.rpc("team_snapshot_page", {
+        p_user: userId, p_team: teamId, p_table: payload.table, p_after: payload.after || null,
+      });
+      if (error) return jsonResponse(error.code === "42501" ? 403 : error.code === "54000" ? 413 : 400,
+        { error: "Ezin izan dira taldeko datuak kargatu" });
+      return jsonResponse(200, data);
     }
 
     if (payload.action === "teams_list") {

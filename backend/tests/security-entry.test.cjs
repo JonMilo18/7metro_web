@@ -45,3 +45,16 @@ test('real API entry applies rate limits to login aliases and registration and r
  }
  assert.equal(calls.length,4);
 });
+
+
+test('paged snapshots require a session and pass authenticated identity rather than a supplied user ID',async()=>{
+ const calls=[];
+ const client={from(table){assert.equal(table,'api_sessions');return{select(){return this;},eq(){return this;},gt(){return this;},maybeSingle:async()=>({data:{user_id:1}})};},
+  rpc:async(name,args)=>{calls.push({name,args});return{data:{rows:[],next_after:null}};}};
+ const handler=entry(client);
+ assert.equal((await handler(request({action:'team_snapshot_page',team_id:10,table:'ariketak'}))).status,401);
+ const result=await handler(request({action:'team_snapshot_page',team_id:10,table:'ariketak',user_id:999,after:{id_ariketa:100}},true));
+ assert.equal(result.status,200);assert.equal(calls.length,1);assert.equal(calls[0].name,'team_snapshot_page');
+ assert.equal(calls[0].args.p_user,1);assert.equal(calls[0].args.p_team,10);assert.equal(calls[0].args.p_after.id_ariketa,100);
+ assert.equal((await handler(request({action:'team_snapshot_page',team_id:0,table:'ariketak'},true))).status,400);
+});

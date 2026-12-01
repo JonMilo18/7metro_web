@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
-=======
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
->>>>>>> parent of 0191cc7 (Backendaren segurtasuna, saioak eta hedapena sendotu)
 
 export const inboxActions = new Set(["inbox_list", "inbox_count", "inbox_open", "inbox_read_all"]);
 
