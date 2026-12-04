@@ -55,7 +55,7 @@ test('template permissions isolate teams, private exercises, RPC roles and faile
  }finally{await db.close();}
 });
 test('template gateway normalizes content, uses session identity and rejects forged data',async()=>{
- const context={};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-template-actions.ts'),'utf8')).replace(/export /g,'')+'\nthis.handle=handleSessionTemplateAction;',context);
+ const context={};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-rating-actions.ts'),'utf8')).replace(/export /g,''),context);vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-template-actions.ts'),'utf8')).replace(/^import .*$/gm,'').replace(/export /g,'')+'\nthis.handle=handleSessionTemplateAction;',context);
  let call;const client={rpc:async(name,args)=>{call={name,args};return{data:{ok:true}}}},respond=(status,body)=>({status,body});
  const payload={action:'session_template_save',team_id:7,user_id:99,template_id:crypto.randomUUID(),name:'Test',total_minutes:90,session:content.session,exercises:details.map(d=>({...d,is_separator:d.id_ariketa===null}))};
  assert.equal((await context.handle(payload,client,1,respond)).status,201);assert.equal(call.args.p_user_id,1);assert.equal(call.args.p_action,'save');assert.equal(call.args.p_data.details.length,5);

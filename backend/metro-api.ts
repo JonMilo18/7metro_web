@@ -1,3 +1,4 @@
+import { normalizeSessionCriteria, handleSessionRating } from "./session-rating-actions.ts";
 import { exerciseEditActions, handleExerciseEdit } from "./exercise-actions.ts";
 import { sessionTemplateActions, handleSessionTemplateAction } from "./session-template-actions.ts";
 import { syncRows } from "./sync-actions.ts";
@@ -232,7 +233,7 @@ Deno.serve(async (request: Request) => {
     "my_trainings", "training_share", "shared_trainings",
   ]);
   const teamActions = new Set([
-    "team_snapshot_page", "teams_list", "team_create", "team_invite", "team_invitations",
+    "pwa_rate_session", "team_snapshot_page", "teams_list", "team_create", "team_invite", "team_invitations",
     "team_invitation_answer", "team_snapshot", "team_members",
     "team_member_remove", "team_delete", "team_rename",
     "pwa_snapshot", "pwa_logout", "pwa_create_player", "pwa_update_player", "pwa_delete_player",
@@ -277,6 +278,8 @@ Deno.serve(async (request: Request) => {
       }
       return jsonResponse(200, { ok: true });
     }
+
+    if (payload.action === "pwa_rate_session") return await handleSessionRating(payload, supabase, userId, jsonResponse);
 
     if (payload.action === "team_snapshot_page") {
       const teamId = Number(payload.team_id);
@@ -606,6 +609,9 @@ Deno.serve(async (request: Request) => {
       }
 
       if (payload.action === "pwa_create_session") {
+        let criteria;
+        try { criteria = normalizeSessionCriteria(payload.balorazio_irizpideak); }
+        catch { return jsonResponse(400, { error: "Balorazio-irizpideak ez dira baliozkoak" }); }
         const duration = payload.iraupena_minutuak;
         if (duration != null && (!Number.isInteger(duration) || Number(duration) < 0 || Number(duration) > 999)) {
           return jsonResponse(400, { error: "Entrenamenduaren iraupena ez da baliozkoa" });
@@ -662,13 +668,14 @@ Deno.serve(async (request: Request) => {
           return await offlineOperation(payload, supabase, teamId, userId, jsonResponse, {
             session: { id_mikroziklo: microId, data_ordua: date, lekua: payload.lekua || "Kiroldegia",
               rpe_aurreikusia: Number(payload.rpe_aurreikusia) || 5, helburu_taktikoa: payload.helburu_taktikoa || null,
-              iraupena_minutuak: duration ?? null },
+              iraupena_minutuak: duration ?? null, ...(criteria === undefined ? {} : { balorazio_irizpideak: criteria }) },
             details: exercises,
           }) as Response;
         }
         const { data: session, error: sessionError } = await supabase.from("saioak").insert({
           id_mikroziklo: microId, data_ordua: date, lekua: payload.lekua || "Kiroldegia",
           iraupena_minutuak: duration ?? null,
+          ...(criteria === undefined ? {} : { balorazio_irizpideak: criteria }),
           rpe_aurreikusia: Number(payload.rpe_aurreikusia) || 5,
           helburu_taktikoa: payload.helburu_taktikoa || null,
           id_erabiltzailea: userId, id_taldea: teamId,

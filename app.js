@@ -265,6 +265,7 @@ async function requestImpl(payload, anonymous, signal) {
 }
 
 function showLogin() {
+  if (window.SessionRatings) window.SessionRatings.reset();
   resetExerciseEditor();
   if (window.SessionTemplates) window.SessionTemplates.reset();
   if ($("plan-activity-dialog").open) $("plan-activity-dialog").close();
@@ -1275,7 +1276,7 @@ function sessionEntryKey(entry) {
 
 function sessionDraftValue() {
   return JSON.stringify([$("session-date").value, $("session-place").value, $("session-goal").value,
-    $("session-micro").value, $("session-total-minutes").value, sessionSelection]);
+    $("session-micro").value, $("session-total-minutes").value, sessionSelection, window.SessionRatings ? window.SessionRatings.criteria() : []]);
 }
 
 function canReplaceSessionDraft() {
@@ -1298,6 +1299,7 @@ function resetSessionEditor() {
   sessionEditor = { mode: "create", source: null, snapshot: null };
   sessionSelection = []; activeSessionGroup = null; sessionDragState = null;
   $("session-form").reset(); $("session-date").value = localDateTime();
+  if (window.SessionRatings) { window.SessionRatings.setCriteria([]); $("session-rating-settings").open = false; }
   $("session-micro").value = ""; $("session-group-custom").classList.add("hidden");
   renderSessionPicker(); renderSessionEditor();
   sessionCleanDraft = sessionDraftValue();
@@ -1347,6 +1349,7 @@ async function openSessionEditor(id, duplicate) {
     $("session-date").value = duplicate ? localDateTime() : String(result.session.data_ordua || "").replace(" ", "T").slice(0, 16);
     $("session-place").value = result.session.lekua || "";
     $("session-goal").value = result.session.helburu_taktikoa || "";
+    if (window.SessionRatings) window.SessionRatings.setCriteria(result.session.balorazio_irizpideak || []);
     renderCycles();
     var micro = result.session.id_mikroziklo == null ? "" : String(result.session.id_mikroziklo);
     // A deleted cycle does not prevent recovering the rest of the training.
@@ -1764,6 +1767,7 @@ function renderSavedSession(sessionId) {
   $("saved-session-goal").textContent = session.helburu_taktikoa || t("Helburu taktikorik gabe");
   $("saved-session-cycle").textContent = micro ? t("Mikrozikloa · ") + (t(micro.mota) || t("Mikrozikloa")) : t("Ez dago mikroziklo bati lotuta");
   $("saved-session-total").textContent = totalMinutes + " min";
+  if (window.SessionRatings) window.SessionRatings.render(session);
   var previewBoards = [], renderedExerciseIndex = 0, lastGroup = null;
   var savedMarkup = details.map(function (detail, index) {
     if (detail.id_ariketa == null) {
@@ -1849,6 +1853,7 @@ function renderSessions() {
     var exercises = item.entries.filter(function (entry) { return entry.id_ariketa != null; });
     var minutes = session.iraupena_minutuak != null ? session.iraupena_minutuak : TrainingTime.duration(item.entries);
     return heading + '<li class="item session-list-card" data-session-card="' + Number(session.id_saio) + '"><div class="session-card-main"><span class="session-card-day" aria-hidden="true"><strong>' + (item.valid ? date.getDate() : '&mdash;') + '</strong><small>' + esc(month) + '</small></span><div class="item-main"><button class="session-card-title" type="button" data-view-session="' + Number(session.id_saio) + '">' + esc(session.helburu_taktikoa || t("Entrenamendua")) + '</button><small class="session-card-date">' + esc(dateLabel) + '</small>' + (session.lekua ? '<small class="session-card-place">' + esc(session.lekua) + '</small>' : '') + '</div></div><div class="session-card-meta"><span>' + exercises.length + esc(t(" ariketa")) + '</span>' + (minutes ? '<span>' + minutes + ' min</span>' : '') + '</div>' +
+      (window.SessionRatings && session.balorazio_irizpideak && session.balorazio_irizpideak.length ? '<small class="session-card-rating">' + esc(window.SessionRatings.summary(session)) + '</small>' : "") +
       (names.length ? '<p class="session-card-exercises" title="' + esc(names.join(", ")) + '">' + esc(names.join(", ")) + '</p>' : '') +
       '<details class="session-options"><summary>' + esc(t("Aukerak")) + '</summary><div class="session-actions"><button class="btn secondary" type="button" data-view-session="' +
       Number(session.id_saio) + ("\">" + esc(t("Ikusi")) + "</button><button class=\"btn secondary\" type=\"button\" data-attendance-session=\"") +
@@ -4646,7 +4651,8 @@ $("session-form").addEventListener("submit", async function (event) {
     action: mode === "edit" ? "pwa_update_session" : mode === "duplicate" ? "pwa_duplicate_session" : "pwa_create_session",
     team_id: sourceTeam, data_ordua: $("session-date").value, lekua: $("session-place").value,
     helburu_taktikoa: $("session-goal").value, id_mikroziklo: numberOrNull($("session-micro").value),
-    iraupena_minutuak: Number($("session-total-minutes").value), exercises: exerciseList
+    iraupena_minutuak: Number($("session-total-minutes").value),
+    balorazio_irizpideak: window.SessionRatings ? window.SessionRatings.criteria() : [], exercises: exerciseList
   };
   if (sessionEditor.templateId && mode === "create") payload.template_id = sessionEditor.templateId;
   if (source) { payload.id = Number(source.id_saio); payload.source_id = Number(source.id_saio); payload.snapshot = sessionEditor.snapshot; }

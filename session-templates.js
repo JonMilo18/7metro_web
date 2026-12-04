@@ -54,9 +54,9 @@
         var result = await request({ action: "pwa_get_session", team_id: teamId, id: Number(id) });
         if (!current(key, version)) return;
         var details = result.details.map(function (entry) { return Object.assign({}, entry, { is_separator: entry.id_ariketa == null }); });
-        data = { session: { lekua: result.session.lekua || "", helburu_taktikoa: result.session.helburu_taktikoa || "" }, exercises: details,
+        data = { session: { lekua: result.session.lekua || "", helburu_taktikoa: result.session.helburu_taktikoa || "", balorazio_irizpideak: result.session.balorazio_irizpideak || [] }, exercises: details,
           total_minutes: result.session.iraupena_minutuak != null ? result.session.iraupena_minutuak : Math.min(999, TrainingTime.duration(details)) };
-      } else data = { session: { lekua: $("session-place").value, helburu_taktikoa: $("session-goal").value }, exercises: editorDetails(), total_minutes: Number($("session-total-minutes").value) || 0 };
+      } else data = { session: { lekua: $("session-place").value, helburu_taktikoa: $("session-goal").value, balorazio_irizpideak: window.SessionRatings ? window.SessionRatings.criteria() : [] }, exercises: editorDetails(), total_minutes: Number($("session-total-minutes").value) || 0 };
       saving = { key: key, version: version, id: crypto.randomUUID(), content: data };
       $("session-template-name").value = data.session.helburu_taktikoa.slice(0, 120);
       $("session-template-save-error").hidden = true;
@@ -99,6 +99,7 @@
       $("session-date").value = selectedDate;
       $("session-place").value = result.template.session.lekua || "";
       $("session-goal").value = result.template.session.helburu_taktikoa || "";
+      if (window.SessionRatings) window.SessionRatings.setCriteria(result.template.session.balorazio_irizpideak || []);
       $("session-micro").value = "";
       $("session-total-minutes").value = result.template.total_minutes;
       activeSessionGroup = null; renderSessionPicker();

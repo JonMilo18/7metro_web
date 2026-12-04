@@ -1,3 +1,4 @@
+import { normalizeSessionCriteria } from "./session-rating-actions.ts";
 export const sessionTemplateActions = new Set(["session_template_list", "session_template_get", "session_template_save", "session_template_delete"]);
 
 export async function handleSessionTemplateAction(payload: Record<string, any>, supabase: any, userId: number, respond: any) {
@@ -8,7 +9,7 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
       (action !== "list" && !uuid(payload.template_id)) || (create && !uuid(payload.operation_id))) {
     return respond(400, { error: "Txantiloia edo taldea ez da baliozkoa" });
   }
-  let normalized = null;
+  let normalized: Record<string, any> | null = null;
   if (action === "save" || create) {
     const source = create ? payload : payload.session;
     const raw = payload.exercises;
@@ -20,7 +21,7 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
         (create && (typeof source.data_ordua !== "string" || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(source.data_ordua) || !Number.isFinite(Date.parse(source.data_ordua))))) {
       return respond(400, { error: "Txantiloiaren datuak ez dira baliozkoak" });
     }
-    const details = [];
+    const details: Record<string, any>[] = [];
     for (const row of raw) {
       if (!row || typeof row !== "object" || Array.isArray(row)) return respond(400, { error: "Ariketa-zerrenda ez da baliozkoa" });
       const separator = row.is_separator === true, id = separator ? null : Number(row.id_ariketa), minutes = separator ? 0 : Number(row.iraupena_minutuak);
@@ -32,7 +33,11 @@ export async function handleSessionTemplateAction(payload: Record<string, any>, 
     }
     const micro = source.id_mikroziklo == null ? null : Number(source.id_mikroziklo);
     if (create && micro !== null && (!Number.isSafeInteger(micro) || micro < 1)) return respond(400, { error: "Mikrozikloa ez da baliozkoa" });
+    let criteria;
+    try { criteria = normalizeSessionCriteria(source.balorazio_irizpideak); }
+    catch { return respond(400, { error: "Balorazio-irizpideak ez dira baliozkoak" }); }
     normalized = { session: { lekua: source.lekua, helburu_taktikoa: source.helburu_taktikoa,
+      ...(criteria === undefined ? {} : { balorazio_irizpideak: criteria }),
       ...(create ? { data_ordua: source.data_ordua, id_mikroziklo: micro,
         ...(duration == null ? {} : { iraupena_minutuak: duration }) } : {}) }, details,
       ...(create ? {} : { name: payload.name.trim(), total_minutes: payload.total_minutes }) };

@@ -1,3 +1,4 @@
+import { normalizeSessionCriteria } from "./session-rating-actions.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { offlineOperation } from "./offline-actions.ts";
 
@@ -86,10 +87,14 @@ export async function handleSessionAction(
   if (!snapshot || typeof snapshot !== "object" || !snapshot.session || !Array.isArray(snapshot.details)) {
     return jsonResponse(400, { error: "Birkargatu entrenamendua aldaketak gorde aurretik" });
   }
+  let criteria;
+  try { criteria = normalizeSessionCriteria(payload.balorazio_irizpideak); }
+  catch { return jsonResponse(400, { error: "Balorazio-irizpideak ez dira baliozkoak" }); }
   if (payload.operation_id !== undefined) {
     return await offlineOperation(payload, supabase, teamId, userId, jsonResponse, {
       source_id: sourceId, expected: snapshot,
       session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro,
+        ...(criteria === undefined ? {} : { balorazio_irizpideak: criteria }),
         ...(duration == null ? {} : { iraupena_minutuak: duration }) },
       details,
     }) as Response;
@@ -97,6 +102,7 @@ export async function handleSessionAction(
   const { data, error } = await supabase.rpc("save_team_session", {
     p_team_id: teamId, p_user_id: userId, p_source_id: sourceId, p_duplicate: duplicate,
     p_session: { data_ordua: date, lekua: place, helburu_taktikoa: goal || null, id_mikroziklo: micro,
+      ...(criteria === undefined ? {} : { balorazio_irizpideak: criteria }),
       ...(duration == null ? {} : { iraupena_minutuak: duration }) },
     p_details: details, p_expected: snapshot,
   });

@@ -138,7 +138,8 @@
   function draftValue() {
     return { editor: clone(sessionEditor), selection: clone(sessionSelection), references: clone(sessionReferenceExercises.filter(function (exercise) { return sessionSelection.some(function (entry) { return !entry.is_separator && Number(entry.id_ariketa) === Number(exercise.id_ariketa); }); })), fields: {
       date: $("session-date").value, place: $("session-place").value, goal: $("session-goal").value,
-      micro: $("session-micro").value, minutes: $("session-total-minutes").value
+      micro: $("session-micro").value, minutes: $("session-total-minutes").value,
+      criteria: window.SessionRatings ? window.SessionRatings.criteria() : []
     } };
   }
   async function saveDraftNow(force) {
@@ -164,6 +165,7 @@
     $("session-date").value = value.fields.date; $("session-place").value = value.fields.place;
     $("session-goal").value = value.fields.goal; $("session-micro").value = value.fields.micro;
     $("session-total-minutes").value = value.fields.minutes;
+    if (window.SessionRatings) window.SessionRatings.setCriteria(value.fields.criteria || []);
     renderSessionPicker(); renderSessionEditor();
     restoring = false;
     showSessionEditor();
@@ -295,7 +297,7 @@
       });
       applyDraft({ editor: { mode: payload.action === "pwa_update_session" ? "edit" : payload.action === "pwa_duplicate_session" ? "duplicate" : "create",
         source: payload.id ? { id_saio: payload.id } : null, snapshot: payload.snapshot || null, templateId: payload.template_id || null }, selection: selection,
-        fields: { date: payload.data_ordua, place: payload.lekua, goal: payload.helburu_taktikoa || "", micro: payload.id_mikroziklo || "", minutes: payload.iraupena_minutuak != null ? payload.iraupena_minutuak : 90 } });
+        fields: { criteria: payload.balorazio_irizpideak || [], date: payload.data_ordua, place: payload.lekua, goal: payload.helburu_taktikoa || "", micro: payload.id_mikroziklo || "", minutes: payload.iraupena_minutuak != null ? payload.iraupena_minutuak : 90 } });
       $("offline-pending-dialog").close();
       await saveDraftNow();
     }

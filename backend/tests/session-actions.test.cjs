@@ -99,8 +99,8 @@ test('a failed details insert rolls back the entire edit or copy', async () => {
 });
 
 test('the API validates writes and passes authenticated team context to the transaction', async () => {
-  let source=stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-actions.ts'),'utf8')).replace(/^import .*offline-actions.*$/m,'').replace('export async function','async function');
-  const context={};vm.createContext(context);vm.runInContext(source+'\nthis.handle=handleSessionAction;',context);
+  let source=stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-actions.ts'),'utf8')).replace(/^import .*$/gm,'').replace('export async function','async function');
+  const context={};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-rating-actions.ts'),'utf8')).replace(/export /g,''),context);vm.runInContext(source+'\nthis.handle=handleSessionAction;',context);
   const snapshot={session:{id_saio:1},details:[]}, calls=[];
   const db={rpc:async(name,args)=>{calls.push({name,args});return{data:{id:1,session:snapshot.session,details:args.p_details},error:null};}};
   const respond=(status,body)=>({status,body});
@@ -162,8 +162,8 @@ test('deleting a training is atomic, team scoped and cleans linked data while pr
 });
 
 test('delete API uses the authenticated context and reports missing and failed deletions', async () => {
-  const source=stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-actions.ts'),'utf8')).replace(/^import .*offline-actions.*$/m,'').replace('export async function','async function');
-  const context={};vm.createContext(context);vm.runInContext(source+'\nthis.handle=handleSessionAction;',context);
+  const source=stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-actions.ts'),'utf8')).replace(/^import .*$/gm,'').replace('export async function','async function');
+  const context={};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'../session-rating-actions.ts'),'utf8')).replace(/export /g,''),context);vm.runInContext(source+'\nthis.handle=handleSessionAction;',context);
   const calls=[];
   const db={rpc:async(name,args)=>{calls.push({name,args});return{error:null};}};
   const respond=(status,body)=>({status,body});

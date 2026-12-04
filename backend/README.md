@@ -1,5 +1,31 @@
 # Entrenamenduak editatu eta bikoiztu
 
+## Entrenamenduen balorazioa
+
+`20261204120000_session_ratings.sql` migrazioak `saioak` taulan irizpideak eta
+puntuazioak gordetzen ditu. Gehienez 20 irizpide, bakoitza 120 karakterekoa eta
+UUID egonkor batekin; puntuazioak 1etik 5era dira, eta baloratu gabeko irizpideek
+ez dute puntuaziorik. Irizpideak kentzean edo izenez aldatzean haien puntuazioa
+garbitzen da. Bikoizketek eta txantiloiek irizpideak kopiatzen dituzte, puntuaziorik gabe.
+Irizpideak entrenamenduaren gordetze atomikoan, offline ilaran eta txantiloietan
+sartzen dira. `pwa_rate_session` ekintzak taldekidetza eta aurreko balorazioa
+egiaztatzen ditu: beste entrenatzaile baten aldaketa ez du isilean gainidazten.
+Balorazioa entrenatzaileen datua da, eta ez du jokalarien erantzunik eskatzen.
+
+Hedapenean kontuan hartu APIaren ekoizpeneko bertsioak repositorioko sarreran
+ez dauden segurtasun-moduluak dituela. Egungo modulu horiek mantentzeko, deskargatu
+`metro-api` CLIaren bidez lan-direktorio isolatu batera, eta exekutatu
+`node scripts/prepare-session-ratings.mjs <deskargatutako-metro-api-karpeta>`.
+Scriptak sarrera ezagunak egiaztatzen ditu, balorazioaren bideak soilik gehitzen ditu
+eta hiru entrenamendu-moduluak kopiatzen ditu. Aplikatu migrazioa transakzioan,
+egiaztatu prestatutako funtzioa eta hedatu backend-a frontendaren aurretik.
+Ez ordezkatu ekoizpeneko API osoa repositorioko sarrera zaharragoarekin.
+
+Webeko interfazea `session-ratings.js` da. Irizpideak entrenamenduaren formularioan
+definitzen dira; entrenamenduaren fitxan izarrak aukeratu eta «Gorde balorazioa»
+sakatzen da. Balorazioaren gordetzeak konexioa behar du, eta sareko errorean
+hautatutako izarrak pantailan mantentzen dira berriro saiatzeko.
+
 ## Taldeko datuen karga
 
 Webak `team_snapshot_page` erabiltzen du, datuak orrika kargatzeko. Ekoizpeneko
