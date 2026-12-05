@@ -10,6 +10,7 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 async function fixture() {
  const db=new PGlite();await db.exec('CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;');
  await db.exec(fs.readFileSync(path.join(__dirname,'../migrations/20261201141000_auth_rate_limits.sql'),'utf8'));
+ await db.exec(fs.readFileSync(path.join(__dirname,'../migrations/20261205211500_auth_limit_short_circuit.sql'),'utf8'));
  return db;
 }
 const consume=async(db,account='coach',network='address',action='login')=>(await db.query('SELECT consume_auth_attempt($1,$2,$3) result',[digest(account),digest(network),action])).rows[0].result;
@@ -67,4 +68,17 @@ test('limiter failures and blocked attempts never proceed to password verificati
   const response=await api.login({p_usuario:'coach',p_pasahitza:'synthetic-password'},client,respond);
   assert.equal(response.status,status);assert.equal(count,1);assert(!JSON.stringify(response).includes('private database detail'));
  }
+});
+
+test('blocked authentication attempts cannot grow account/network counters by rotating request data',async()=>{
+ const db=await fixture();try{
+  for(let i=0;i<10;i++)await consume(db,'blocked-account','network');
+  for(let i=0;i<20;i++)assert.equal((await consume(db,'blocked-account','rotating-network-'+i)).allowed,false);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM auth_attempt_limits WHERE scope='login:network'")).rows[0].n,1);
+  await db.exec("UPDATE auth_attempt_limits SET attempts=20000 WHERE scope='login:global'");
+  const before=(await db.query('SELECT count(*)::int AS n FROM auth_attempt_limits')).rows[0].n;
+  for(let i=0;i<20;i++)assert.equal((await consume(db,'rotating-account-'+i,'other-network-'+i)).allowed,false);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM auth_attempt_limits')).rows[0].n,before);
+  assert.equal((await consume(db,'sensitive-account','network','sensitive')).allowed,true);
+ }finally{await db.close();}
 });

@@ -27,6 +27,10 @@ eta `Retry-After`. Ez dago erabiltzaileko datu zaharrak ezabatzerik edo
 harpidetza komertzialen kopuru-mugarik. Hasierako kargak 23 taula eta lau
 kontsulta paralelo erabiltzen ditu; horretarako tartea dago. Saioa hasteko eta
 kontuko ekintza sentikorren aurreko 15 minutuko mugak ere mantentzen dira.
+`20261205211500_auth_limit_short_circuit.sql` migrazioak muga gainditutako
+saio-hasieren kontagailu berriak sortzea eragozten du: kontu blokeatu batek ez
+du IP berri bakoitzeko erregistrorik sortzen, eta muga orokorrera iritsitakoan
+ez dira erabiltzaile-izen berrien kontagailuak sortzen.
 
 `service_role` rolak 8 segundoko kontsulta-muga eta 3 segundoko blokeoen
 itxarote-muga ditu. Taula nagusien `anon`/`authenticated` sarbide zuzenak
