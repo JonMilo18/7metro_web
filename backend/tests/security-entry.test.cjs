@@ -16,13 +16,13 @@ function entry(client) {
   sessionDeviceActions:['session_list'],securedTeamActions:['team_invite'],securedTrainingActions:['training_share']};
  for(const [name,actions] of Object.entries(sets)) context[name]=new Set(actions);
  vm.createContext(context);
- for(const file of ['request-security.ts','api-limits.ts','category-actions.ts','sync-actions.ts','login-actions.ts','metro-api.ts']) {
+ for(const file of ['request-security.ts','api-limits.ts','category-actions.ts','sync-actions.ts','login-actions.ts','registration-actions.ts','metro-api.ts']) {
   const src=stripTypeScriptTypes(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
   vm.runInContext(src.replace(/^import .*;\r?\n/gm,'').replace(/export /g,''),context);
  }
  return handler;
 }
-const request=(body,authenticated=false)=>new Request('https://example.test',{method:'POST',headers:{'content-type':'application/json',
+const request=(body,authenticated=false)=>new Request('https://example.test',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'192.0.2.1',
  ...(authenticated?{'x-7metro-session':'synthetic-session-token-with-43-charactersxx'}:{})},body:JSON.stringify(body)});
 
 test('real API entry enforces authentication, shared quota and session identity for sync',async()=>{

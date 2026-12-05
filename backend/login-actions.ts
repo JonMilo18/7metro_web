@@ -1,12 +1,12 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 export async function checkAuthRateLimit(supabase: SupabaseClient, username: string, action: string,
-  request: Request | undefined, respond: (status: number, body: unknown) => Response): Promise<Response | null> {
+  request: Request | undefined, respond: (status: number, body: unknown) => Response, trustedNetwork?: string): Promise<Response | null> {
   const hash = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
     new TextEncoder().encode(value)))).map(byte => byte.toString(16).padStart(2, "0")).join("");
   // Network headers are only an additional throttle. The authoritative account
   // limit is always applied, even if a caller changes a forwarded address.
-  const network = (request?.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown").slice(0, 100);
+  const network = (trustedNetwork ?? (request?.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown")).slice(0, 100);
   const { data, error } = await supabase.rpc("consume_auth_attempt", {
     p_account_hash: await hash(username.trim().toLowerCase()), p_network_hash: await hash(network), p_action: action,
   });

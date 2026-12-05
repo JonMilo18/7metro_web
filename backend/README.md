@@ -32,6 +32,20 @@ saio-hasieren kontagailu berriak sortzea eragozten du: kontu blokeatu batek ez
 du IP berri bakoitzeko erregistrorik sortzen, eta muga orokorrera iritsitakoan
 ez dira erabiltzaile-izen berrien kontagailuak sortzen.
 
+`20261205220000_registration_ip_limit.sql` migrazioak IP beretik aurreko 60
+segundoetan gehienez bi kontu sortzea baimentzen du. Kontua sortzea eta IPko
+kontagailua transakzio berean daude, IPko errenkada blokeatuta; eskaera paraleloek
+ez dute hirugarren konturik sortzen. Lehendik dagoen erabiltzaile-izenak eta
+gordetze-erroreek ez dute kontu sortuen tokirik gastatzen. Aurreko saiakeren
+15 minutuko mugak ere mantentzen dira.
+
+`registration-actions.ts`-k Supabase ostatuaren `CF-Connecting-IP` erabiltzen du,
+IPv4/IPv6 formak normalizatuta; ez du bezeroak jarritako `X-Forwarded-For`
+balioa ordezko gisa onartzen. IPa falta bada, 503 ematen du; mugara iristean,
+429 eta 1–60 segundoko `Retry-After`. Datu basean IPen SHA-256 hashak bakarrik
+gordetzen dira, eta egun bat baino zaharragoak egunero garbitzen dira. Hedatu
+migrazioa lehenik eta `metro-api` ondoren; frontendak ez du aldaketarik behar.
+
 `service_role` rolak 8 segundoko kontsulta-muga eta 3 segundoko blokeoen
 itxarote-muga ditu. Taula nagusien `anon`/`authenticated` sarbide zuzenak
 kentzen dira: webak APIko 7metro saioa erabiltzen du, eta backendaren baimenak

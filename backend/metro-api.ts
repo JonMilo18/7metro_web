@@ -1,5 +1,6 @@
 import { normalizeSessionCriteria, handleSessionRating } from "./session-rating-actions.ts";
 import { checkApiRateLimit, validSessionToken } from "./api-limits.ts";
+import { registerAccount } from "./registration-actions.ts";
 import { sessionDeviceActions, handleSessionDevice } from "./session-devices.ts";
 import { readBoundedJson, RequestFailure, auditedActions } from "./request-security.ts";
 import { securedTeamActions, securedTrainingActions, handleTeamSecurity } from "./team-security-actions.ts";
@@ -173,29 +174,7 @@ async function handleApiRequest(request: Request, context: any): Promise<Respons
   context.client = supabase;
 
   if (payload.action === "register") {
-    const username = typeof payload.p_usuario === "string"
-      ? payload.p_usuario.trim().toLowerCase()
-      : "";
-    const password = typeof payload.p_pasahitza === "string"
-      ? payload.p_pasahitza
-      : "";
-    if (username.length < 3 || username.length > 200 || password.length < 8 || password.length > 1024) {
-      return jsonResponse(400, { error: "Erabiltzailea edo pasahitza ez da baliozkoa" });
-    }
-    const limited = await checkAuthRateLimit(supabase, username, "register", request, jsonResponse);
-    if (limited) return limited;
-    const { data, error } = await supabase.rpc("registrar_usuario_7metro", {
-      p_usuario: username,
-      p_pasahitza: password,
-    });
-    if (error) {
-      console.error("Ezin izan da online kontua sortu:", error.message);
-      return jsonResponse(500, { error: "Ezin izan da kontua sortu" });
-    }
-    if (data !== true) {
-      return jsonResponse(409, { error: "Erabiltzaile hori badago" });
-    }
-    return jsonResponse(201, { ok: true });
+    return await registerAccount(payload, supabase, request, jsonResponse);
   }
 
   if (payload.action === "sync") {
