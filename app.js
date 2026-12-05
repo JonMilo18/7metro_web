@@ -747,7 +747,7 @@ function boardHit(point) {
 }
 
 function addBoardToken(prefix, point) {
-  var max = prefix === "u" || prefix === "g" || prefix === "h" ? 7 : 30;
+  var max = prefix === "u" || prefix === "g" || prefix === "h" ? 10 : 30;
   var matcher = prefix === "baloia" ? /^baloia_(\d+)$/ : new RegExp("^" + prefix + "_?(\\d+)$");
   var highest = Object.keys(boardState.posizioak).reduce(function (value, tag) {
     var match = tag.match(matcher);
