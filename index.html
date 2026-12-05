@@ -950,8 +950,28 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 .session-rating-footer>.btn[hidden],#session-rating-form[hidden]{display:none!important}
 #session-rating-status{font-size:.85rem;overflow-wrap:anywhere;margin:10px 0 0}
 .session-card-rating{display:block;color:var(--muted);font-size:.8rem;margin:6px 0 0}
+
+/* Searchable application guide, available from More. */
+.guide-back{width:auto;margin:0 0 16px}
+.guide-intro{max-width:70ch;color:var(--muted)}
+.guide-search-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:20px 0 8px}
+.guide-search{display:block;flex:1 1 240px;min-width:0;max-width:620px;margin:0}
+.guide-search input{min-width:0;width:100%}
+#guide-search-clear{width:auto;margin:0;min-height:44px}
+#guide-search-clear[hidden]{display:none!important}
+#guide-search-status{color:var(--muted);font-size:.85rem;margin:8px 0 16px}
+.guide-topics{display:grid;gap:12px}
+.guide-topic{min-width:0;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}
+.guide-topic[hidden],#guide-empty[hidden]{display:none}
+.guide-topic>summary{padding:18px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.guide-topic>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:14px}
+.guide-topic[open]>summary{border-bottom:1px solid var(--line)}
+.guide-topic-body{padding:4px 18px 18px;overflow-wrap:anywhere}
+.guide-topic-body ul{margin:14px 0;padding-left:22px}
+.guide-topic-body li+li{margin-top:12px}
+.guide-topic-body>.btn{width:auto;margin:6px 0 0;white-space:normal;text-align:center}
 </style>
-<link rel="stylesheet" href="insights.css?v=224"><link rel="stylesheet" href="portal.css?v=224"><link rel="stylesheet" href="motion.css?v=224">
+<link rel="stylesheet" href="insights.css?v=225"><link rel="stylesheet" href="portal.css?v=225"><link rel="stylesheet" href="motion.css?v=225">
 </head>
 <body>
 <div id="app">
@@ -1412,8 +1432,8 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
       <div class="card"><h2>Mikrozikloak</h2><ul id="micros-list" class="list"></ul></div>
     </section>
     <section id="v-more">
-      <div class="help-heading"><h1>Gehiago</h1><button class="info-toggle" type="button" aria-expanded="false" aria-controls="help-text-21" aria-label="Gehiago: informazioa"><span aria-hidden="true">i</span></button></div><p class="sub" id="help-text-21" hidden>Komunitatea eta zure kontuaren ezarpenak.</p>
-      <div class="more-links"><button class="more-link" id="open-player-mode" type="button"><strong>Jokalari modua</strong><span>Ireki zure jokalari-kontua</span></button>
+      <div class="help-heading"><h1>Gehiago</h1><button class="info-toggle" type="button" aria-expanded="false" aria-controls="help-text-21" aria-label="Gehiago: informazioa"><span aria-hidden="true">i</span></button></div><p class="sub" id="help-text-21" hidden>Aplikazioaren gida eta zure kontuaren ezarpenak.</p>
+      <div class="more-links"><button class="more-link" type="button" data-open-section="v-guide"><strong>Aplikazioaren gida</strong><span>Ezagutu 7metroko aukera guztiak, pausoz pauso</span></button><button class="more-link" id="open-player-mode" type="button"><strong>Jokalari modua</strong><span>Ireki zure jokalari-kontua</span></button>
       </div>
 
       <div class="card" id="coach-push-settings" data-push-settings></div>
@@ -1429,6 +1449,119 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
         <h2>iPhonen</h2><ol class="steps"><li>Ireki Safarin.</li><li>Sakatu Partekatu eta “Hasierako pantailara gehitu”.</li></ol>
         <p class="muted" id="install-status"></p>
       </details>
+    </section>
+    <section id="v-guide" aria-labelledby="guide-title">
+      <button class="btn secondary guide-back" type="button" data-open-section="v-more">← Gehiagora itzuli</button>
+      <h1 id="guide-title" tabindex="-1">Aplikazioaren gida</h1>
+      <p class="guide-intro">7metro erabiltzeko argibide guztiak, leku berean. Ireki atal bat edo bilatu egin nahi duzuna. Aukera batzuk zure rolaren eta taldeko baimenen arabera agertzen dira.</p>
+      <div class="guide-search-row"><label class="guide-search" for="guide-search">Bilatu gidan<input id="guide-search" type="search" placeholder="Adib. izarrak, asistentzia edo arbela" aria-controls="guide-topics" autocomplete="off"></label><button class="btn secondary" id="guide-search-clear" type="button" hidden>Garbitu bilaketa</button></div>
+      <p id="guide-search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="guide-empty" class="empty" hidden>Ez da emaitzarik aurkitu. Saiatu beste hitz batekin edo garbitu bilaketa.</p>
+      <div id="guide-topics" class="guide-topics">
+        <details class="guide-topic"><summary>Lehen urratsak eta taldeak</summary><div class="guide-topic-body"><ul>
+          <li>Hasi saioa zure erabiltzaile-izenarekin eta pasahitzarekin, edo sortu kontu berria. Sarbidean, aukeratu modu automatikoa, entrenatzailea edo jokalaria.</li>
+          <li>Entrenatzaile moduan, hautatu zure taldeetako bat eta sakatu «Taldea ireki». Talderik ez baduzu, sortu bat izena emanez; jasotako talde-gonbidapenak ere onar ditzakezu.</li>
+          <li>«Taldea» ataleko «Taldearen kudeaketa» aukeratik taldea alda dezakezu. Talde-hautatzailean, jabeak taldearen izena aldatu edo taldea ezaba dezake.</li>
+          <li>Taldea partekatzeko, gonbidatu onartutako lagun bat «Taldea partekatu» aukeratik. Gonbidapena onartu ondoren taldeko datuetara sarbidea izango du.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-players">Taldea ireki</button></div></details>
+        <details class="guide-topic"><summary>Hasiera eta nabigazioa</summary><div class="guide-topic-body"><ul>
+          <li>«Hasiera» atalean hurrengo jarduera, datozen egunetako egutegia eta azken entrenamendu zein partidak ikus ditzakezu. Sakatu jarduera bat haren xehetasunak irekitzeko.</li>
+          <li>Hasierako sarbide azkarrek entrenamendu berria, markagailua eta egutegia irekitzen dituzte. Menu nagusitik gainerako ataletara joan zaitezke; mugikorrean, ireki ☰ menua.</li>
+          <li>«i» botoiek pantaila bakoitzeko azalpenak erakusten dituzte. «Birkargatu» botoiak datuak eguneratzen ditu, eta goiko kanpaiak jakinarazpenak irekitzen ditu.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-home">Hasiera ireki</button></div></details>
+        <details class="guide-topic"><summary>Ariketa-liburutegia eta kategoriak</summary><div class="guide-topic-body"><ul>
+          <li>«Entrenamendua» ataleko «Ariketa-liburutegia eta arbela» aukeran sortu eta kontsultatu ariketak. Eman izena, prestatu arbela eta sakatu «Gehitu ariketa».</li>
+          <li>«Xehetasun gehiago» aukeran kategoriak, jokalari kopurua, deskribapena eta bideoaren esteka gehi ditzakezu. Ariketa batek hainbat kategoria izan ditzake.</li>
+          <li>Filtratu gordetako ariketak kategoriaren arabera. «Kudeatu kategoriak» aukeran zure kategoria pertsonalak sortu eta kendu ditzakezu.</li>
+          <li>Gordetako ariketen aukerekin arbela edo animazioa ikusi, ariketa editatu eta ezabatu dezakezu, dituzun baimenen arabera.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-board">Ariketa-liburutegia ireki</button></div></details>
+        <details class="guide-topic"><summary>Arbela eta ariketen animazioak</summary><div class="guide-topic-body"><ul>
+          <li>Aukeratu zelai osoa, zelai erdia edo atzeko plano zuria. «Arbela pantaila osoan» aukerak marrazteko eremu handiagoa eskaintzen du.</li>
+          <li>Gehitu etxeko, kanpoko edo horiko jokalariak, baloia eta konoak. Marraztu lerroak, geziak, lerro etenak, laukiak eta zirkuluak, edo gehitu testua.</li>
+          <li>«Mugitu» tresnarekin hautatu eta kokatu elementuak. Lerroaren kurba doitu edo zuzendu dezakezu; «Ezabatu hautatuta» aukerak elementua kentzen du, eta «Garbitu dena» aukerak arbela garbitzen du.</li>
+          <li>Animatzeko, prestatu lehen posizioa eta sakatu «Gehitu pausoa». Mugitu elementuak eta gehitu hurrengo pausoak. Hautatutako pausoa eguneratu edo ezaba dezakezu; miniaturen bidez pauso batetik bestera joan zaitezke.</li>
+          <li>Gutxienez bi pauso dituzunean, erabili «Animazioa ikusi» eta «Gelditu». Gorde ariketa, arbela eta animazioaren pausoak liburutegian gordetzeko.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-board">Arbela ireki</button></div></details>
+        <details class="guide-topic"><summary>Entrenamenduak sortu eta antolatu</summary><div class="guide-topic-body"><ul>
+          <li>Bilatu entrenamenduak izenaren, tokiaren edo ariketaren arabera, eta iragazi datozenak, aurrekoak edo guztiak. Saio bat sakatuz haren xehetasunak irekitzen dira.</li>
+          <li>Saio berria sortzeko, sakatu «+» eta bete data, ordua, tokia, helburu taktikoa, mikrozikloa eta entrenatzeko denbora.</li>
+          <li>Gehitu ariketak liburutegitik saiora, zehaztu bakoitzaren minutuak eta oharrak, aldatu ordena edo kendu behar ez dituzunak. Denbora-barrak erabilitako minutuak eta gainditutako denbora erakusten ditu.</li>
+          <li>Antolatu ariketak beroketa, zati nagusia, bukaera edo tarte pertsonalizatuetan. Aldi bereko ariketetan markatu «Aurrekoarekin batera»; blokearen iraupena ariketarik luzeenarena da.</li>
+          <li>Sakatu «Gorde entrenamendua». Gordetako saioan ariketen sekuentzia eta animazioak ikusi, saioa editatu, bikoiztu, partekatu edo ezabatu dezakezu.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-sessions">Entrenamenduak ireki</button></div></details>
+        <details class="guide-topic"><summary>Balorazio-irizpideak eta izarrak</summary><div class="guide-topic-body"><ul>
+          <li>Saioa sortzean edo editatzean, ireki «Balorazio-irizpideak» eta sakatu «+ Gehitu irizpidea». Idatzi landu nahi dituzun helburuak, adibidez defentsa edo paseak; gehienez 20 irizpide gehi ditzakezu.</li>
+          <li>Gordetako saioan, «Entrenamenduaren balorazioa» atalak irizpide bakoitza 1etik 5era baloratzeko izarrak erakusten ditu.</li>
+          <li>Egin klik izar batean puntuazioa hautatzeko eta sakatu «Gorde balorazioa» aldaketak gordetzeko. «Garbitu» aukerak irizpidearen hautaketa kentzen du. Teklatuarekin ere hauta dezakezu, Tab eta geziak erabiliz.</li>
+          <li>Laburpenak baloratutako irizpideen batezbestekoa eta kopurua erakusten ditu. Irizpideak aldatzeko, erabili «Irizpideak editatu».</li>
+          <li>Irizpide bera mantentzean haren puntuazioa gordetzen da. Irizpidea kentzen edo izenez aldatzen baduzu, dagokion puntuazioa garbituko da. Bikoizketek eta txantiloiek irizpideak kopiatzen dituzte, puntuaziorik gabe.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-sessions">Entrenamenduen balorazioetara joan</button></div></details>
+        <details class="guide-topic"><summary>Txantiloiak eta zirriborroak</summary><div class="guide-topic-body"><ul>
+          <li>Erabili «Txantiloi gisa gorde» saio baten egitura berrerabiltzeko. Eman txantiloiari izena, eta ireki «Txantiloiak» entrenamendu berri bat prestatzeko.</li>
+          <li>«Bikoiztu» aukerak gordetako entrenamendu batetik beste saio bat prestatzen du. Txantiloi edo kopia batetik sortutako saioaren balorazioa berriz egin behar da.</li>
+          <li>Gailuan gordetako zirriborro bat badago, entrenamenduen atalak «Berreskuratu zirriborroa» edo «Baztertu» eskaintzen du.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-sessions">Txantiloietara joan</button></div></details>
+        <details class="guide-topic"><summary>Plangintza, zikloak eta asteko ordutegia</summary><div class="guide-topic-body"><ul>
+          <li>«Plangintza» atalean aldatu «Agenda» eta «Hilabetea» ikuspegien artean. Erabili geziak edo «Gaur» denboran mugitzeko, eta sakatu jarduera bat xehetasunak ikusteko.</li>
+          <li>Sortzeko aukeretan, hautatu data eta gehitu makrozikloa, mikrozikloa, entrenamendua edo partida. Egutegiak entrenamenduak, partidak, txapelketak eta zikloak batera erakusten ditu.</li>
+          <li>Makrozikloek denboraldiko aldi nagusiak antolatzen dituzte; mikrozikloek aldi laburragoak. Ezarri datak eta mikrozikloaren mota; koloreek mota bereizten laguntzen dute. Sakatu ziklo bat editatzeko edo ezabatzeko.</li>
+          <li>«Asteko entrenamenduak» aukeran ezarri ohiko egunak, orduak eta tokiak, eta gorde ordutegia. Hautatu astea, berrikusi aurrebista eta sakatu «Asteko entrenamenduak argitaratu».</li>
+          <li>Asteko argitalpena aste bakoitzean eskuz egiten da. Aurrebistak lehendik dauden saioak bereizten ditu, bikoizketak saihesteko.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-planning">Plangintza ireki</button></div></details>
+        <details class="guide-topic"><summary>Jokalariak, fitxak eta asistentzia</summary><div class="guide-topic-body"><ul>
+          <li>«Taldea» atalean gehitu jokalariaren izena, abizena, dortsala, posizioa, egoera, eskua eta gainerako datu pertsonal edo fisikoak. Bilatu jokalariak eta iragazi egoeraren arabera.</li>
+          <li>Ireki jokalariaren fitxa bere datuak, estatistikak eta bilakaera ikusteko. Denboraldiaren iragazkia aldatu eta fitxa editatu dezakezu.</li>
+          <li>Asistentzia jasotzeko, hautatu entrenamendua eta sakatu «Asistentzia apuntatu». Erregistratu benetako bertaratzea eta berandutzeak.</li>
+          <li>Jokalariek bidalitako bertaratze-erantzunak aurreikuspenak dira. Gordetako saioan kontsulta ditzakezu; ez dute benetako asistentzia automatikoki aldatzen.</li>
+          <li>«Erantzunak asistentzia gisa gorde» botoiak «Banoa» erantzunak bertaratu gisa eta «Ezin dut» erantzunak ez bertaratu gisa kopiatzen ditu. Zalantzak eta erantzun gabeak eskuz berrikusi; lehendik gordetako asistentzia mantenduko da.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-players">Jokalariak eta asistentzia ireki</button></div></details>
+        <details class="guide-topic"><summary>Jokalarien sarbideak, deialdiak eta abisuak</summary><div class="guide-topic-body"><ul>
+          <li>«Taldea» atalean, ireki «Jokalarien sarbidea kudeatu». «Kontuak» aukeran, gonbidatu erabiltzaile bat jokalari-fitxa bati lotzeko, eta kudeatu jokalarien sarbideak.</li>
+          <li>«Deialdiak» aukeran hautatu partida eta deitutako jokalariak; gehitu elkartzeko ordua, tokia eta oharrak, eta gorde deialdia. Entrenamenduetako erantzunak saio bakoitzaren fitxan kontsulta ditzakezu.</li>
+          <li>«Abisuak» aukeran taldeko mezuak argitaratu eta irakurketa kontsulta dezakezu. «Bertaratzeak» aukeran jokalarien erantzunak eta oharrak ikus ditzakezu.</li>
+          <li>«Estatistiken sarbidea» aukerak jokalariek beren estatistikak ikusi ahal dituzten kontrolatzen du.</li>
+          <li>Deialdiaren laburpenean sakatu «Banoa», «Ezin dut», «Zalantzan» edo «Erantzun gabe» egoera horretako jokalariak soilik ikusteko. Deialdia editatzean, deituta jarraitzen duten jokalarien erantzunak mantentzen dira.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-player-management">Jokalarien sarbideak ireki</button></div></details>
+        <details class="guide-topic"><summary>Lehiaketa eta partiden historia</summary><div class="guide-topic-body"><ul>
+          <li>«Lehiaketa» atalean sakatu «+» partida sortzeko. Zehaztu data, ordua, aurkaria, etxean edo kanpoan jokatuko den, emaitza eta parte hartuko duten jokalariak.</li>
+          <li>Partidako jokalarien hautaketa banaka egin dezakezu, edo «Guztiak hautatu» eta «Garbitu hautaketa» erabili. Gorde partida datuak erregistratzeko.</li>
+          <li>«Partiden historia» zerrendatik ireki gordetako partidak, kontsultatu edo editatu jokalarien estatistikak eta partaidetza, ireki txostena edo ezabatu partida.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-matches">Lehiaketa ireki</button></div></details>
+        <details class="guide-topic"><summary>Markagailua eta partida modua</summary><div class="guide-topic-body"><ul>
+          <li>Ireki «Markagailua» hasieratik edo lehiaketatik. Prestatu partidaren ezarpenak eta jokalarien zerrenda, eta erabili erlojua eta joko-aldiak partida jarraitzeko.</li>
+          <li>Ekintza azkarrekin jaso gure taldearen eta aurkariaren golak, huts egindako jaurtiketak, 7 metrokoak eta zigorrak; esleitu ekintza dagokion jokalariari.</li>
+          <li>«Jaurtiketa kokapenarekin» aukerak kantxako jatorria eta ateko helmuga zehazten uzten du. «Gertaerak» zerrendan berrikusi erregistratutako ekintzak.</li>
+          <li>Mugikorrean, hautatu lehenik kantxako jatorria eta gero ateko zona edo puntu zehatza. 7 metroko jaurtiketetan ateko helmuga bakarrik eskatzen da. Azken ekintza desegin edo haren kokapena zuzendu dezakezu.</li>
+          <li>Beharrezkoa bada, zuzendu emaitza edo denbora, eta erabili partida modua pantaila osoan lan egiteko. Amaitzean, ireki «Partida amaitu eta gorde» eta gorde emaitza eta estatistikak.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-scoreboard">Markagailua ireki</button></div></details>
+        <details class="guide-topic"><summary>Estatistikak, txostenak eta PDFak</summary><div class="guide-topic-body"><ul>
+          <li>«Estatistikak» atalean aukeratu aldia eta partidak. «Iragazki gehiago» aukerarekin zehaztu aztertu nahi dituzun datuak; iragazkiak garbituz ikuspegi orokorrera itzul zaitezke.</li>
+          <li>Kontsultatu taldearen, jokalarien eta aurkarien datuak. Jokalarien ikuspegian aukeratu «Bisuala», «Zerrenda» edo «Topa»; sailkapenean estatistika, erakutsitako kopurua eta gutxieneko jaurtiketak doitu ditzakezu.</li>
+          <li>Aztertu golak, eraginkortasuna, 10 minutuko tarteak, jaurtiketen xehetasunak eta 7 metroko emaitzak. Datuen xehetasuna partidan erregistratutako ekintzen araberakoa da.</li>
+          <li>Partidaren txostenean emaitza, estatistikak eta entrenatzailearen oharrak bildu ditzakezu. Gorde oharrak, kopiatu laburpena eta deskargatu edo partekatu PDFa. Estatistikak PDFan deskargatu edo inprima ditzakezu.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-stats">Estatistikak ireki</button></div></details>
+        <details class="guide-topic"><summary>Lagunak eta edukia partekatzea</summary><div class="guide-topic-body"><ul>
+          <li>«Lagunak» atalean bilatu beste erabiltzaile bat eta bidali lagun-eskaera. Jasotako eskaerak onartu edo baztertu, eta bidalitakoen egoera kontsulta dezakezu.</li>
+          <li>«Partekatu lagunekin» aukeran hautatu laguna eta bidali ariketak edo entrenamendu bat. Entrenamenduaren xehetasunetako «Partekatu» botoia ere erabil dezakezu.</li>
+          <li>Ariketak partekatzean hainbat ariketa eta kategoria hauta ditzakezu aldi berean. Erabili «Ikusten direnak hautatu» edo garbitu hautaketa bidali aurretik.</li>
+          <li>«Jasotako edukia» atalean kontsultatu lagunek bidalitako ariketak eta entrenamenduak. Jasotako ariketak zure liburutegian gorde edo gordetakoetatik kendu ditzakezu.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-friends">Lagunak ireki</button></div></details>
+        <details class="guide-topic"><summary>Jokalari modua</summary><div class="guide-topic-body"><ul>
+          <li>Jokalari gisa sartzeko, sortu kontua eta onartu entrenatzaileak zure jokalari-fitxara bidalitako gonbidapena. Entrenatzaile modutik «Gehiago → Jokalari modua» erabil dezakezu.</li>
+          <li>Jokalariaren hasierak hurrengo jarduerak eta erantzuteko dauden deialdiak erakusten ditu. «Egutegia» atalean entrenamenduak eta partidak zerrendan edo hilabeteko egutegian kontsulta ditzakezu.</li>
+          <li>Deialdietan, aukeratu «Banoa», «Ezin dut» edo «Zalantzan», gehitu aukerako oharra eta gorde erantzuna. Entrenatzaileak erantzuna eta oharra ikusiko ditu.</li>
+          <li>Kontsultatu taldeko abisuak eta markatu irakurrita. Entrenatzaileak baimenduz gero, zure estatistikak eta bilakaera ere ikus ditzakezu.</li>
+          <li>«Kontua» aukeran hizkuntza, itxura, jakinarazpenak eta instalazioa kudeatu, lagun-eskaerak ikusi, saioa itxi edo entrenatzaile modura itzul zaitezke.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-more">Jokalari moduaren aukerara joan</button></div></details>
+        <details class="guide-topic"><summary>Ezarpenak, jakinarazpenak eta instalazioa</summary><div class="guide-topic-body"><ul>
+          <li>«Gehiago» atalean aukeratu modu argia edo iluna, eta euskara edo gaztelania. Hobespen horiek gailuan gordetzen dira.</li>
+          <li>«Kontua» aukeran erabiltzaile-izena edo pasahitza aldatu, saioa itxi edo kontua ezaba dezakezu. Kontua ezabatzea behin betikoa da; irakurri baieztapen-pantailako azalpenak.</li>
+          <li>Kanpaiak azken 30 egunetako jakinarazpenak erakusten ditu. Ireki jakinarazpen bat dagokion edukira joateko, edo markatu guztiak irakurrita. Jakinarazpenen ezarpenetan gailuko abisuak kudea ditzakezu.</li>
+          <li>Aktibatu gailuko jakinarazpenak eta onartu nabigatzailearen baimena; erabili proba bidaltzeko botoia. Aukeratu deialdien, ordutegi-aldaketen, abisuen, jokalarien erantzunen eta lagun-eskaeren jakinarazpenak. Saioa ixtean gailuko lotura kentzen da.</li>
+          <li>Instalatzeko, Androiden erabili Chrome menuko «Instalatu aplikazioa»; iPhonen, Safariko «Partekatu → Hasierako pantailara gehitu»; ordenagailuan, Chrome edo Edgeko instalatzeko ikonoa.</li>
+          <li>Konexiorik gabe, aurrez kargatutako datuak kontsultatu eta entrenamenduak sortu, editatu edo bikoizteko eta partidak sortzeko bidalketak zain utz ditzakezu. «Gordetzeko zain» aukeran berrikusi edo saiatu berriro; aplikazioa irekita eta konexioa berreskuratuta dagoenean sinkronizatzen dira. Izarrak gordetzeko eta beste eragiketa batzuetarako konexioa behar da.</li>
+        </ul><button class="btn secondary" type="button" data-open-section="v-more">Ezarpenak ireki</button></div></details>
+      </div>
     </section>
   </div>
 </div>
@@ -1504,24 +1637,24 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 <dialog id="offline-pending-dialog" class="attendance-dialog" aria-labelledby="offline-pending-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="offline-pending-title">Gordetzeko zain</h2><button class="btn secondary" id="offline-pending-close" type="button">Itxi</button></div><ul id="offline-pending-list" class="list"></ul><button class="btn secondary" id="offline-sync-retry" type="button">Berriro saiatu</button></div></dialog>
 <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" aria-label="Kargatzen" hidden><div class="loading-indicator-content"><span class="passes" aria-hidden="true"><i></i><i></i><i></i></span><span>Kargatzen…</span></div></div>
 </div>
-<script src="locales/es.js?v=224" defer></script>
-<script src="i18n.js?v=224" defer></script>
-<script src="training-time.js?v=224" defer></script>
-<script src="insights-data.js?v=224" defer></script>
-<script src="portal.js?v=224" defer></script>
-<script src="portal-events.js?v=224" defer></script>
-<script src="portal-calendar.js?v=224" defer></script>
-<script src="push.js?v=224" defer></script>
-<script src="motion.js?v=224" defer></script>
-<script src="offline.js?v=224" defer></script>
-<script src="paginated-data.js?v=224" defer></script>
-<script src="app.js?v=224" defer></script>
-<script src="session-ratings.js?v=224" defer></script>
-<script src="session-templates.js?v=224" defer></script>
-<script src="player-statistics.js?v=224" defer></script>
-<script src="weekly-training.js?v=224" defer></script>
-<script src="inbox.js?v=224" defer></script>
-<script src="report-pdf.js?v=224" defer></script>
-<script src="insights.js?v=224" defer></script>
+<script src="locales/es.js?v=225" defer></script>
+<script src="i18n.js?v=225" defer></script>
+<script src="training-time.js?v=225" defer></script>
+<script src="insights-data.js?v=225" defer></script>
+<script src="portal.js?v=225" defer></script>
+<script src="portal-events.js?v=225" defer></script>
+<script src="portal-calendar.js?v=225" defer></script>
+<script src="push.js?v=225" defer></script>
+<script src="motion.js?v=225" defer></script>
+<script src="offline.js?v=225" defer></script>
+<script src="paginated-data.js?v=225" defer></script>
+<script src="app.js?v=225" defer></script>
+<script src="session-ratings.js?v=225" defer></script>
+<script src="session-templates.js?v=225" defer></script>
+<script src="player-statistics.js?v=225" defer></script>
+<script src="weekly-training.js?v=225" defer></script>
+<script src="inbox.js?v=225" defer></script>
+<script src="report-pdf.js?v=225" defer></script>
+<script src="insights.js?v=225" defer></script>
 </body>
 </html>

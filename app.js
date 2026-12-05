@@ -2736,6 +2736,7 @@ function selectSection(id) {
   window.scrollTo(0, 0);
   if (id === "v-stats") renderStats();
   if (id === "v-home") renderDashboard();
+  if (id === "v-guide") { filterGuide(); $("guide-title").focus({ preventScroll: true }); }
   if (["v-players", "v-player-management"].includes(id) && window.PlayerStatistics) window.PlayerStatistics.refreshCoach();
 }
 
@@ -3828,6 +3829,37 @@ document.addEventListener("click", function (event) {
   var button = event.target.closest("[data-open-section]");
   if (button) selectSection(button.dataset.openSection);
 });
+
+// Search the translated guide without replacing its authored text nodes.
+function filterGuide() {
+  function normalize(value) { return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(I18n.locale()); }
+  function setOpen(topic, open) {
+    if (window.AppMotion) window.AppMotion.reveal(topic, open, true);
+    else topic.open = open;
+  }
+  var terms = normalize($("guide-search").value.trim()).split(/\s+/).filter(Boolean), count = 0;
+  document.querySelectorAll(".guide-topic").forEach(function (topic) {
+    var text = normalize(topic.textContent), matches = terms.every(function (term) { return text.includes(term); });
+    if (terms.length && topic.dataset.guideWasOpen === undefined) topic.dataset.guideWasOpen = String(window.AppMotion ? window.AppMotion.isOpen(topic) : topic.open);
+    topic.hidden = !matches;
+    if (terms.length) setOpen(topic, matches);
+    else if (topic.dataset.guideWasOpen !== undefined) {
+      setOpen(topic, topic.dataset.guideWasOpen === "true");
+      delete topic.dataset.guideWasOpen;
+    }
+    if (matches) count++;
+  });
+  $("guide-search-status").textContent = count === 1 ? t("Gida-atal bat ikusgai") : t("{count} gida-atal ikusgai", { count: count });
+  $("guide-empty").hidden = count > 0;
+  $("guide-search-clear").hidden = !terms.length;
+}
+$("guide-search").addEventListener("input", filterGuide);
+$("guide-search-clear").addEventListener("click", function () {
+  $("guide-search").value = ""; filterGuide(); $("guide-search").focus();
+});
+window.addEventListener("languagechange", filterGuide);
+filterGuide();
+
 $("v-home").addEventListener("click", function (event) {
   if (event.target.closest("[data-home-create-session]")) $("session-create").click();
 });
