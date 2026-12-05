@@ -5,6 +5,7 @@
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9Z"/></svg>';
   function criteria(session) { return Array.isArray(session.balorazio_irizpideak) ? session.balorazio_irizpideak : []; }
   function scores(session) { return session.balorazio_puntuak || {}; }
+  function ratingNumber(value) { return value.toLocaleString(I18n.locale(), { maximumFractionDigits: 1 }); }
   function editorCriteria() {
     return Array.from($("session-rating-criteria").querySelectorAll("input")).map(function (input) {
       return { id: input.dataset.criterionId, label: input.value.trim() };
@@ -26,7 +27,7 @@
     editorCount();
   }
   function summary(session) {
-    var items = criteria(session), values = scores(session), rated = items.filter(function (item) { return values[item.id] >= 1 && values[item.id] <= 5; });
+    var items = criteria(session), values = scores(session), rated = items.filter(function (item) { return values[item.id] >= .5 && values[item.id] <= 5; });
     if (!items.length) return "";
     if (!rated.length) return t("Baloratu gabe");
     var average = rated.reduce(function (sum, item) { return sum + values[item.id]; }, 0) / rated.length;
@@ -38,13 +39,21 @@
     return result;
   }
   function same(a, b) { return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(function (key) { return a[key] === b[key]; }); }
+  function paint(field, value) {
+    field.querySelectorAll(".session-rating-star").forEach(function (element) {
+      var fill = Math.max(0, Math.min(1, value - Number(element.dataset.star) + 1)) * 100;
+      element.classList.toggle("is-filled", fill === 100);
+      element.classList.toggle("is-half", fill === 50);
+      element.style.setProperty("--rating-fill", fill + "%");
+    });
+  }
   function update() {
     if (!active) return;
     var selected = selectedScores();
     $("session-rating-fields").querySelectorAll("fieldset").forEach(function (field) {
       var value = selected[field.dataset.criterion] || 0;
-      field.querySelectorAll("label").forEach(function (label) { label.classList.toggle("is-filled", Number(label.dataset.star) <= value); });
-      field.querySelector("[data-rating-value]").textContent = value ? t("{count}/5 izar", { count: value }) : t("Baloratu gabe");
+      paint(field, value);
+      field.querySelector("[data-rating-value]").textContent = value ? t("{count}/5 izar", { count: ratingNumber(value) }) : t("Baloratu gabe");
     });
     $("session-rating-summary").textContent = summary({ balorazio_irizpideak: active.criteria, balorazio_puntuak: selected });
     $("session-rating-save").disabled = active.busy || same(selected, active.expected);
@@ -73,9 +82,14 @@
       var value = selected[item.id] || 0;
       return '<fieldset class="session-rating-row" data-criterion="' + esc(item.id) + '"><legend>' + esc(item.label) + '</legend><div class="session-rating-controls"><div class="session-rating-stars">' +
         [1, 2, 3, 4, 5].map(function (number) {
-          return '<label class="session-rating-star" data-star="' + number + '" title="' + esc(t("{count}/5 izar", { count: number })) + '"><input type="radio" name="rating-' +
-            esc(item.id) + '" data-rating-criterion="' + esc(item.id) + '" value="' + number + '" aria-label="' + esc(t("{count}/5 izar", { count: number })) + '"' +
-            (number === value ? ' checked' : '') + '>' + star + '</label>';
+          return '<span class="session-rating-star" data-star="' + number + '">' +
+            star.replace('<svg ', '<svg class="session-rating-outline" ') + star.replace('<svg ', '<svg class="session-rating-fill" ') +
+            [number - .5, number].map(function (score, index) {
+              var label = esc(t("{count}/5 izar", { count: ratingNumber(score) }));
+              return '<label class="session-rating-hit" data-rating-side="' + index + '" data-rating-score="' + score + '" title="' + label + '"><input type="radio" name="rating-' +
+                esc(item.id) + '" data-rating-criterion="' + esc(item.id) + '" value="' + score + '" aria-label="' + label + '"' +
+                (score === value ? ' checked' : '') + '></label>';
+            }).join("") + '</span>';
         }).join("") + '</div><button type="button" class="session-rating-clear" data-clear-rating="' + esc(item.id) + '">' + esc(t("Garbitu")) +
         '</button></div><small data-rating-value></small></fieldset>';
     }).join("");
@@ -147,6 +161,16 @@
   });
   $("session-rating-criteria").addEventListener("invalid", function () { $("session-rating-settings").open = true; }, true);
   $("session-rating-fields").addEventListener("change", function () { $("session-rating-status").textContent = t("Gorde gabeko aldaketak"); update(); });
+  $("session-rating-fields").addEventListener("pointerover", function (event) {
+    var hit = event.target.closest("[data-rating-score]");
+    if (hit && active && !active.busy && event.pointerType !== "touch") paint(hit.closest("fieldset"), Number(hit.dataset.ratingScore));
+  });
+  $("session-rating-fields").addEventListener("pointerout", function (event) {
+    var stars = event.target.closest(".session-rating-stars");
+    if (!stars || stars.contains(event.relatedTarget) || !active) return;
+    var field = stars.closest("fieldset");
+    paint(field, selectedScores()[field.dataset.criterion] || 0);
+  });
   $("session-rating-fields").addEventListener("click", function (event) {
     var button = event.target.closest("[data-clear-rating]"); if (!button || !active || active.busy) return;
     button.closest("fieldset").querySelectorAll("input").forEach(function (input) { input.checked = false; });

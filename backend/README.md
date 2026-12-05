@@ -74,7 +74,7 @@ historikoa backend osoa eguneratzeko.
 
 `20261204120000_session_ratings.sql` migrazioak `saioak` taulan irizpideak eta
 puntuazioak gordetzen ditu. Gehienez 20 irizpide, bakoitza 120 karakterekoa eta
-UUID egonkor batekin; puntuazioak 1etik 5era dira, eta baloratu gabeko irizpideek
+UUID egonkor batekin; puntuazioak 0,5etik 5era dira, izar erdiko pausoetan, eta baloratu gabeko irizpideek
 ez dute puntuaziorik. Irizpideak kentzean edo izenez aldatzean haien puntuazioa
 garbitzen da. Bikoizketek eta txantiloiek irizpideak kopiatzen dituzte, puntuaziorik gabe.
 Irizpideak entrenamenduaren gordetze atomikoan, offline ilaran eta txantiloietan
@@ -87,8 +87,13 @@ APIaren sarrera ekoizpeneko kopiarekin bateratuta dago: `request-security.ts`,
 Balorazioaren migrazioa backend-a eta frontend-a hedatu aurretik aplikatu.
 
 Webeko interfazea `session-ratings.js` da. Irizpideak entrenamenduaren formularioan
-definitzen dira; entrenamenduaren fitxan izarrak aukeratu eta «Gorde balorazioa»
-sakatzen da. Balorazioaren gordetzeak konexioa behar du, eta sareko errorean
+definitzen dira; «Aukerak → Baloratu» botoiak balorazioaren leihoa irekitzen du.
+Izarraren ezkerreko erdiak izar erdia aukeratzen du, eta eskuinekoak izar osoa;
+teklatuko geziek 0,5eko pausoak dituzte. «Gorde balorazioa» sakatzean gordetzen da.
+`20261205230000_half_star_session_ratings.sql` migrazioa eta backendaren
+balidazioa frontend-a baino lehen hedatu behar dira. Lehendik gordetako izar
+osoak, baimenak eta aldaketa gatazkatsuen kontrolak mantentzen dira.
+Balorazioaren gordetzeak konexioa behar du, eta sareko errorean
 hautatutako izarrak pantailan mantentzen dira berriro saiatzeko.
 
 ## Taldeko datuen karga

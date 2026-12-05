@@ -27,7 +27,7 @@ test('training criteria and star ratings persist atomically, isolate teams, rese
     `);
     for (const migration of ['20261112_training_editing.sql', '20261114160000_offline_operations.sql',
       '20261119200000_session_templates.sql', '20261201120000_session_planned_duration.sql',
-      '20261204120000_session_ratings.sql']) await db.exec(sql(migration));
+      '20261204120000_session_ratings.sql', '20261205230000_half_star_session_ratings.sql']) await db.exec(sql(migration));
     const criteria = [{ id: randomUUID(), label: 'Defentsako intentsitatea' }, { id: randomUUID(), label: 'Parte-hartzea' }];
     const fields = { data_ordua: '2026-12-04T18:00', lekua: 'Kiroldegia', helburu_taktikoa: 'Defentsa', balorazio_irizpideak: criteria };
     const operation = randomUUID(), request = { action: 'pwa_create_session' };
@@ -39,13 +39,16 @@ test('training criteria and star ratings persist atomically, isolate teams, rese
     assert.deepEqual((await snapshot(created.id)).session.balorazio_irizpideak, criteria);
     const rate = async (expected, scores, user = 1, team = 7, crit = criteria) =>
       (await db.query('SELECT rate_team_session($1,$2,$3,$4,$5,$6) result', [user, team, created.id, crit, expected, scores])).rows[0].result;
-    const points = { [criteria[0].id]: 4, [criteria[1].id]: 5 };
-    assert.deepEqual((await rate({}, points)).session.balorazio_puntuak, points);
-    assert.deepEqual((await rate({}, points)).session.balorazio_puntuak, points, 'lost-response retry is safe');
+    const whole = { [criteria[0].id]: 4, [criteria[1].id]: 5 };
+    const points = { [criteria[0].id]: 4.5, [criteria[1].id]: .5 };
+    assert.deepEqual((await rate({}, whole)).session.balorazio_puntuak, whole, 'existing whole-star scores remain valid');
+    assert.deepEqual((await rate(whole, points)).session.balorazio_puntuak, points);
+    assert.deepEqual((await rate(whole, points)).session.balorazio_puntuak, points, 'lost-response retry is safe');
     await assert.rejects(rate({}, { [criteria[0].id]: 2 }), { code: 'PT409' });
     await assert.rejects(rate(points, {}, 3), { code: '42501' });
     await assert.rejects(rate(points, {}, 3, 8), { code: 'P0002' });
     await assert.rejects(rate(points, { [criteria[0].id]: 6 }), { code: '22023' });
+    for (const invalid of [.25, 1.1, 5.5, '2.5', true, null]) await assert.rejects(rate(points, { [criteria[0].id]: invalid }), { code: '22023' });
     await assert.rejects(rate(points, { [randomUUID()]: 3 }), { code: '22023' });
     const save = async (content, duplicate = false) => (await db.query('SELECT save_team_session(7,1,$1,$2,$3,$4,$5) result',
       [created.id, duplicate, content, [], await snapshot(created.id)])).rows[0].result;
@@ -61,9 +64,9 @@ test('training criteria and star ratings persist atomically, isolate teams, rese
     assert.deepEqual((await snapshot(fromTemplate.id)).session.balorazio_puntuak, {});
     const renamed = [criteria[0], { ...criteria[1], label: 'Kontzentrazioa' }];
     const edited = await save({ ...fields, balorazio_irizpideak: renamed });
-    assert.deepEqual(edited.session.balorazio_puntuak, { [criteria[0].id]: 4 });
+    assert.deepEqual(edited.session.balorazio_puntuak, { [criteria[0].id]: 4.5 });
     await assert.rejects(rate(points, points), { code: 'PT409' });
-    await rate({ [criteria[0].id]: 4 }, {}, 2, 7, renamed);
+    await rate({ [criteria[0].id]: 4.5 }, {}, 2, 7, renamed);
     await db.exec('DELETE FROM team_memberships WHERE team_id=7 AND user_id=2');
     await assert.rejects(rate({}, {}, 2, 7, renamed), { code: '42501' });
     const before = await snapshot(created.id);
@@ -88,8 +91,9 @@ test('rating gateway rejects invalid stars and duplicate criteria, strips forged
   const payload = { team_id: 7, id: 10, user_id: 999, expected: { criteria: [{ id, label: 'Defentsa' }], scores: {} }, scores: { [id]: 5 } };
   assert.equal((await context.handleSessionRating(payload, client, 1, respond)).status, 200);
   assert.equal(calls[0].args.p_user, 1); assert.equal(calls[0].args.p_session, 10);
-  for (const value of [0, 6, '4', 2.5, null, true]) assert.equal((await context.handleSessionRating({ ...payload, scores: { [id]: value } }, client, 1, respond)).status, 400);
-  assert.equal(calls.length, 1);
+  for (const value of [.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]) assert.equal((await context.handleSessionRating({ ...payload, scores: { [id]: value } }, client, 1, respond)).status, 200);
+  for (const value of [0, 6, '4', '2.5', .25, 1.1, 5.5, null, true, Infinity, NaN]) assert.equal((await context.handleSessionRating({ ...payload, scores: { [id]: value } }, client, 1, respond)).status, 400);
+  assert.equal(calls.length, 11);
   client.rpc = async () => ({ error: { code: 'PT409', message: 'private database information' } });
   const conflict = await context.handleSessionRating(payload, client, 1, respond);
   assert.equal(conflict.status, 409); assert(!conflict.body.error.includes('private database'));

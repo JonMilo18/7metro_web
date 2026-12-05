@@ -1,12 +1,12 @@
 // 7metro - service worker probisionala
 // Aldaketak argitaratzean, aldatu CACHE bertsioa.
-const CACHE = "7metro-v229";
-const SHELL = ["./guide-links.js?v=229", "./session-ratings.js?v=229", "./paginated-data.js?v=229", "./offline.js?v=229", "./motion.js?v=229", "./motion.css?v=229", "./", "./index.html", "./manifest.json",
-  "./training-time.js?v=229", "./player-statistics.js?v=229", "./session-templates.js?v=229",
-  "./inbox.js?v=229",
-  "./weekly-training.js?v=229",
-  "./locales/es.js?v=229", "./i18n.js?v=229", "./app.js?v=229", "./insights-data.js?v=229", "./insights.js?v=229",
-  "./portal.js?v=229", "./portal-events.js?v=229", "./portal-calendar.js?v=229", "./push.js?v=229", "./portal.css?v=229", "./report-pdf.js?v=229", "./insights.css?v=229", "./vendor/jspdf.umd.min.js",
+const CACHE = "7metro-v230";
+const SHELL = ["./guide-links.js?v=230", "./session-ratings.js?v=230", "./paginated-data.js?v=230", "./offline.js?v=230", "./motion.js?v=230", "./motion.css?v=230", "./", "./index.html", "./manifest.json",
+  "./training-time.js?v=230", "./player-statistics.js?v=230", "./session-templates.js?v=230",
+  "./inbox.js?v=230",
+  "./weekly-training.js?v=230",
+  "./locales/es.js?v=230", "./i18n.js?v=230", "./app.js?v=230", "./insights-data.js?v=230", "./insights.js?v=230",
+  "./portal.js?v=230", "./portal-events.js?v=230", "./portal-calendar.js?v=230", "./push.js?v=230", "./portal.css?v=230", "./report-pdf.js?v=230", "./insights.css?v=230", "./vendor/jspdf.umd.min.js",
   "./vendor/fonts/NotoSans-Regular.ttf", "./vendor/fonts/NotoSans-Bold.ttf",
   "./irudiak/Zelaia.svg", "./irudiak/Zelai-erdia.svg",
   "./irudiak/Zelaia.png", "./irudiak/Zelai-erdia.png",

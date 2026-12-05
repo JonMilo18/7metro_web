@@ -25,7 +25,7 @@ export async function handleSessionRating(payload: Record<string, any>, client: 
   try { criteria = normalizeSessionCriteria(payload.expected.criteria); }
   catch { return respond(400, { error: "Balorazio-irizpideak ez dira baliozkoak" }); }
   const ids = new Set(criteria!.map((item) => item.id));
-  if (Object.entries(payload.scores).some(([id, value]) => !ids.has(id) || !Number.isInteger(value) || Number(value) < 1 || Number(value) > 5)) {
+  if (Object.entries(payload.scores).some(([id, value]) => !ids.has(id) || typeof value !== "number" || !Number.isFinite(value) || value < .5 || value > 5 || !Number.isInteger(value * 2))) {
     return respond(400, { error: "Balorazioa ez da baliozkoa" });
   }
   const { data, error } = await client.rpc("rate_team_session", {
