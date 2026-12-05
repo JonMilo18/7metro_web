@@ -3,6 +3,10 @@
 // Basque source messages; user-authored content and database values stay unchanged.
 window.SevenMetroLocales = window.SevenMetroLocales || {};
 window.SevenMetroLocales.es = {
+  "Eskaeren mugara iritsi da. Gordetzeak automatikoki berriz saiatuko dira.": "Se ha alcanzado el límite de solicitudes. Los guardados se reintentarán automáticamente.",
+  "Eskaera gehiegi; saiatu berriro une batean": "Demasiadas solicitudes; vuelve a intentarlo en un momento",
+  "Ezin izan da eskaera egiaztatu": "No se ha podido verificar la solicitud",
+  "Eskaerak elementu gehiegi ditu": "La solicitud contiene demasiados elementos",
   "name": "Español",
   "locale": "es-ES",
   "messages": {

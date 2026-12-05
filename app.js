@@ -259,6 +259,8 @@ async function requestImpl(payload, anonymous, signal) {
       throw new Error(t("Supabaseko metro-api zaharkituta dago eta ez du markagailutik gordetzea onartzen. Backendaren eguneraketa argitaratu behar da."));
     }
     var failure = new Error(I18n.serverMessage(result.error) || (t("Supabase errorea (") + response.status + ")"));
+    if (response.status === 429) failure.retryAfter = Math.max(1, Math.min(900,
+      Number(response.headers.get("Retry-After")) || Number(result.retry_after) || 60));
     failure.status = response.status; throw failure;
   }
   return result;

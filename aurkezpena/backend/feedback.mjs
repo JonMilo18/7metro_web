@@ -1,6 +1,8 @@
 export const MAX_BODY_BYTES = 16384;
 const WINDOW_SECONDS = 900;
 const MAX_MESSAGES = 5;
+const MAX_REQUESTS = 60;
+const MAX_GLOBAL_REQUESTS = 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const SECURITY_HEADERS = {
@@ -63,12 +65,12 @@ export function createFeedbackStore(database) {
     find(id) {
       return database.prepare("SELECT fingerprint FROM feedback WHERE id = ?1").bind(id).first();
     },
-    async checkRate(bucket, now) {
+    async checkRate(bucket, now, maximum = MAX_MESSAGES, cleanup = false) {
       const start = Math.floor(now / WINDOW_SECONDS) * WINDOW_SECONDS;
-      await database.prepare("DELETE FROM feedback_rate_limits WHERE window_start < ?1").bind(now - 86400).run();
-      const row = await database.prepare("INSERT INTO feedback_rate_limits(bucket, window_start, attempts) VALUES (?1, ?2, 1) ON CONFLICT(bucket, window_start) DO UPDATE SET attempts = attempts + 1 RETURNING attempts")
-        .bind(bucket, start).first();
-      return { allowed: row.attempts <= MAX_MESSAGES, retryAfter: start + WINDOW_SECONDS - now };
+      const row = await database.prepare("INSERT INTO feedback_rate_limits(bucket, window_start, attempts) VALUES (?1, ?2, 1) ON CONFLICT(bucket, window_start) DO UPDATE SET attempts = min(attempts + 1, ?3) RETURNING attempts")
+        .bind(bucket, start, maximum + 1).first();
+      if (cleanup && row.attempts === 1) await database.prepare("DELETE FROM feedback_rate_limits WHERE window_start < ?1").bind(now - 86400).run();
+      return { allowed: row.attempts <= maximum, retryAfter: start + WINDOW_SECONDS - now };
     },
     async insert(record, fingerprint, now) {
       await database.prepare("INSERT INTO feedback(id, kind, subject, message, email, language, fingerprint, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(id) DO NOTHING")
@@ -98,6 +100,12 @@ export async function handleFeedback(request, { store, clientIp, rateSecret, pre
   if (validated.trap) return json({ ok: true, preview }, 201);
   const record = validated.value;
   try {
+    // Bound reads and idempotent retries too. IP changes cannot bypass the
+    // global cap; normal retries do not spend the five-message allowance.
+    const globalRate = await store.checkRate(await hash(`${rateSecret}\nglobal-requests`), now, MAX_GLOBAL_REQUESTS, true);
+    if (!globalRate.allowed) return json({ ok: false, code: "rate_limit" }, 429, { "Retry-After": String(globalRate.retryAfter) });
+    const requestRate = await store.checkRate(await hash(`${rateSecret}\nrequests\n${clientIp}`), now, MAX_REQUESTS);
+    if (!requestRate.allowed) return json({ ok: false, code: "rate_limit" }, 429, { "Retry-After": String(requestRate.retryAfter) });
     const fingerprint = await hash(JSON.stringify([record.kind, record.subject, record.message, record.email]));
     const existing = await store.find(record.id);
     if (existing) return existing.fingerprint === fingerprint ? json({ ok: true, preview }) : json({ ok: false, code: "request_conflict" }, 409);

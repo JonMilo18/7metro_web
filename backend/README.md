@@ -1,5 +1,57 @@
 # Entrenamenduak editatu eta bikoiztu
 
+## Datu baserako sarbideen mugak
+
+`20261205210000_database_access_limits.sql` migrazioak egungo ekoizpeneko
+kontrolak osatzen ditu. `api-limits.ts` laguntzailea saioa egiaztatu ondoren eta
+jardueraren datuak irakurri edo idatzi aurretik exekutatzen da, `sync` barne.
+Erabiltzailea saio egiaztatutik dator; gailuz, ekintzaz edo IPz aldatzeak ez du
+kontuaren muga bateratua saihesten. Muga guztiak minutu batekoak dira:
+
+| Eragiketa | Eskaera kopurua erabiltzaileko |
+| --- | ---: |
+| Guztira, talde eta gailu guztiak batuta | 600 |
+| Datuen orriak, gehienez 100 erregistro orriko | 480 |
+| Ohiko irakurketak | 180 |
+| Ohiko idazketak | 90 |
+| Erabiltzaile bilaketak | 30 |
+| Partekatzeak eta gonbidapenak, batera | 20 |
+| Atariaren snapshotak, estatistika pertsonalak eta asteko argitalpena, batera | 20 |
+| Mahaigaineko sinkronizazioak | 10 |
+| Snapshot zahar osoak | 6 |
+| Probako push jakinarazpenak | 3 |
+
+Kontagailuak PostgreSQLn atomikoak dira; blokeatutako eskaerek ez dute
+blokeoaren hasiera luzatzen. Kontagailuaren erroreak 503 ematen du; mugak 429
+eta `Retry-After`. Ez dago erabiltzaileko datu zaharrak ezabatzerik edo
+harpidetza komertzialen kopuru-mugarik. Hasierako kargak 23 taula eta lau
+kontsulta paralelo erabiltzen ditu; horretarako tartea dago. Saioa hasteko eta
+kontuko ekintza sentikorren aurreko 15 minutuko mugak ere mantentzen dira.
+
+`service_role` rolak 8 segundoko kontsulta-muga eta 3 segundoko blokeoen
+itxarote-muga ditu. Taula nagusien `anon`/`authenticated` sarbide zuzenak
+kentzen dira: webak APIko 7metro saioa erabiltzen du, eta backendaren baimenak
+mantentzen dira. Token okerrak eta gehiegizko zerrendak SQL egin aurretik
+baztertzen dira. Lehendik zeuden 2 MiBko JSON muga, 10 segundoko irakurketa
+eta egitura-sakonera kontrolak bertsionatuta daude `request-security.ts`-n.
+
+`offline.js`-k 429 jasotako entrenamenduak eta partidak ilaran mantentzen ditu;
+`Retry-After` igaro ondoren automatikoki berriz saiatzen da. Ez ditu
+erantzun horiek betiko gatazka gisa markatzen. `sw.js` bertsioa eguneratu behar
+da frontendaren aldaketa horiek instalatutako PWAra heltzeko.
+
+Aurkezpeneko D1 formularioak 5 mezu berri / 15 minutu / bisitari mantentzen
+ditu. Gainera, datuak irakurri aurretik 60 eskaera / 15 minutu / bisitari eta
+1.000 eskaera / 15 minutu / webgune muga ditu, berriz bidalitako UUIDak barne.
+IPak hash gisa gordetzen dira. Garbiketa leiho bakoitzeko lehen eskaera
+orokorrean egiten da, kontsulta bakoitzean taula eskaneatu gabe.
+
+Hedatu SQL migrazioa transakzioan, gero `metro-api`, eta azkenik frontend-a.
+`npm test` eta `cd aurkezpena; npm test` probek mugak eta baimenak egiaztatzen
+dituzte. Ekoizpeneko saioen eta talde-baimenen moduluak sarrera bertsionatuarekin
+batera mantendu behar dira; ez erabili `prepare-session-ratings.mjs` adabaki
+historikoa backend osoa eguneratzeko.
+
 ## Entrenamenduen balorazioa
 
 `20261204120000_session_ratings.sql` migrazioak `saioak` taulan irizpideak eta
@@ -12,14 +64,9 @@ sartzen dira. `pwa_rate_session` ekintzak taldekidetza eta aurreko balorazioa
 egiaztatzen ditu: beste entrenatzaile baten aldaketa ez du isilean gainidazten.
 Balorazioa entrenatzaileen datua da, eta ez du jokalarien erantzunik eskatzen.
 
-Hedapenean kontuan hartu APIaren ekoizpeneko bertsioak repositorioko sarreran
-ez dauden segurtasun-moduluak dituela. Egungo modulu horiek mantentzeko, deskargatu
-`metro-api` CLIaren bidez lan-direktorio isolatu batera, eta exekutatu
-`node scripts/prepare-session-ratings.mjs <deskargatutako-metro-api-karpeta>`.
-Scriptak sarrera ezagunak egiaztatzen ditu, balorazioaren bideak soilik gehitzen ditu
-eta hiru entrenamendu-moduluak kopiatzen ditu. Aplikatu migrazioa transakzioan,
-egiaztatu prestatutako funtzioa eta hedatu backend-a frontendaren aurretik.
-Ez ordezkatu ekoizpeneko API osoa repositorioko sarrera zaharragoarekin.
+APIaren sarrera ekoizpeneko kopiarekin bateratuta dago: `request-security.ts`,
+`session-devices.ts` eta `team-security-actions.ts` ere repositorioan daude.
+Balorazioaren migrazioa backend-a eta frontend-a hedatu aurretik aplikatu.
 
 Webeko interfazea `session-ratings.js` da. Irizpideak entrenamenduaren formularioan
 definitzen dira; entrenamenduaren fitxan izarrak aukeratu eta «Gorde balorazioa»

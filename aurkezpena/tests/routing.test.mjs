@@ -59,7 +59,6 @@ test("the app build preserves PWA identity and the existing push registration", 
 
 test("the migration worker leaves the presentation uncached and keeps app offline navigation", async () => {
   const handlers = {};
-  const cacheKeys = ["7metro-v227", "7metro-app-v227-mount1", "7metro-app-v227-mount2", "another-application"];
   const deleted = [];
   const opened = [];
   const caches = {
@@ -78,11 +77,13 @@ test("the migration worker leaves the presentation uncached and keeps app offlin
     addEventListener(type, handler) { handlers[type] = handler; }
   };
   const source = await readFile(new URL("dist/app/sw.js", directory), "utf8");
+  const currentCache = source.match(/const CACHE = "([^"]+)";/)[1];
+  const cacheKeys = ["7metro-v227", "7metro-app-v227-mount1", "7metro-app-v227-mount2", currentCache, "another-application"];
   vm.runInNewContext(source, { self, caches, URL, Response, fetch: async () => { throw new Error("offline"); } });
   let activation;
   handlers.activate({ waitUntil(task) { activation = task; } });
   await activation;
-  assert.deepEqual(deleted, ["7metro-v227", "7metro-app-v227-mount1"]);
+  assert.deepEqual(deleted, ["7metro-v227", "7metro-app-v227-mount1", "7metro-app-v227-mount2"]);
   for (const path of ["/", "/main.js", "/api/feedback"]) {
     let intercepted = false;
     handlers.fetch({ request: { url: `https://7-metro.com${path}`, method: "GET", mode: "navigate" }, respondWith() { intercepted = true; } });

@@ -2,6 +2,7 @@
 
 (function () {
   var database, syncing = false, activeWrites = 0, unavailable = false, storageError = false, renderSequence = 0;
+  var retryAt = 0;
   var draftLoadedFor = "", recoveredDraft = null, restoring = false, lastDraft = "";
   var writes = ["pwa_create_session", "pwa_update_session", "pwa_duplicate_session", "pwa_create_match"];
   var reads = ["teams_list", "team_snapshot", "portal_bootstrap", "portal_player_snapshot", "pwa_get_session", "session_template_list", "session_template_get"];
@@ -99,12 +100,16 @@
       if (job.board && scoreSaving) { scoreboard.pendingOperationId = body.operation_id; scoreSave(); }
       activeWrites++;
       try {
-        if (!navigator.onLine) return { queued: true, operation_id: body.operation_id };
+        if (!navigator.onLine || Date.now() < retryAt) return { queued: true, operation_id: body.operation_id };
         var result = await withNetworkTimeout(function (signal) { return requestImpl(body, false, signal); });
         unavailable = false;
         await completeJob(job, result);
         return result;
       } catch (error) {
+        if (error.status === 429) {
+          retryAt = Date.now() + (error.retryAfter || 60) * 1000;
+          return { queued: true, operation_id: body.operation_id };
+        }
         if (error.network || error.status >= 500) {
           unavailable = true;
           return { queued: true, operation_id: body.operation_id };
@@ -208,7 +213,7 @@
     }
   }
   async function drain() {
-    if (syncing || activeWrites || !navigator.onLine || !token || !owner()) return;
+    if (syncing || activeWrites || !navigator.onLine || !token || !owner() || Date.now() < retryAt) return;
     syncing = true;
     var id = owner(), sessionToken = token, completed = 0;
     try {
@@ -221,6 +226,7 @@
           unavailable = false;
           await completeJob(job, result); completed++;
         } catch (error) {
+          if (error.status === 429) { retryAt = Date.now() + (error.retryAfter || 60) * 1000; break; }
           if (error.network || error.status >= 500) { unavailable = true; break; }
           if (error.status === 401) break;
           job.error = error.message; job.blocked = true; await put(job);
@@ -247,7 +253,8 @@
     if (sequence !== renderSequence || token !== sessionToken || owner() !== id) return;
     banner.hidden = !disconnected() && !jobs.length && !storageError;
     $("offline-status-text").textContent = storageError ? t("Ezin da gailuan gorde. Ez itxi aplikazioa aldaketak zerbitzarian gorde arte.") :
-      disconnected() ? t("Konexiorik gabe. Gailuan gordetzen ari da.") : t("Gordetzeak sinkronizatzeko zain");
+      disconnected() ? t("Konexiorik gabe. Gailuan gordetzen ari da.") :
+      Date.now() < retryAt ? t("Eskaeren mugara iritsi da. Gordetzeak automatikoki berriz saiatuko dira.") : t("Gordetzeak sinkronizatzeko zain");
     $("offline-pending-open").hidden = !jobs.length;
     $("offline-pending-open").textContent = t("Gordetzeko zain: {count}", { count: jobs.length });
     if ($("offline-pending-dialog").open) renderJobs(jobs);
@@ -304,6 +311,7 @@
     await remove(job.key); renderStatus();
   }
   async function forgetSession() {
+    retryAt = 0;
     if (token) await remove(await authKey(token)).catch(function () {});
     draftLoadedFor = ""; recoveredDraft = null; lastDraft = "";
     $("session-draft-recovery").hidden = true;

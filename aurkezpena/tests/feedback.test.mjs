@@ -36,7 +36,7 @@ test("retrying the same ID cannot create duplicates or consume the rate limit", 
   assert.equal((await send(payload)).status, 201);
   for (let i = 0; i < 8; i++) assert.equal((await send({ ...payload, language: "es" })).status, 200);
   assert.equal(db.prepare("SELECT count(*) AS n FROM feedback").get().n, 1);
-  assert.equal(db.prepare("SELECT attempts FROM feedback_rate_limits").get().attempts, 1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM feedback_rate_limits WHERE attempts=1").get().n, 1);
   assert.equal((await send({ ...payload, message: "Beste mezu guztiz desberdin bat da hau." })).status, 409);
 });
 
@@ -45,6 +45,26 @@ test("parallel retries store a single message; conflicting reuse returns 409", a
   const payload = valid();
   const responses = await Promise.all([send(payload), send(payload), send({ ...payload, subject: "Beste gai desberdin bat" })]);
   assert.deepEqual(responses.map(r => r.status).sort(), [201, 201, 409]);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM feedback").get().n, 1);
+});
+
+test("idempotent retries are bounded before reading stored feedback", async t => {
+  const { db, send } = setup(t);
+  const payload = valid();
+  for (let i = 0; i < 60; i++) assert.equal((await send(payload)).status, i ? 200 : 201);
+  const response = await send(payload);
+  assert.equal(response.status, 429);
+  assert.ok(Number(response.headers.get("Retry-After")) > 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM feedback").get().n, 1);
+  assert.equal((await send(payload, {}, { clientIp: "192.0.2.2" })).status, 200);
+});
+
+test("global feedback limit cannot be evaded by rotating visitor addresses", async t => {
+  const { db, send, context } = setup(t);
+  const payload = valid();
+  for (let i = 0; i < 1000; i++) assert.equal((await send(payload, {}, { clientIp: "visitor-" + i })).status, i ? 200 : 201);
+  assert.equal((await send(payload, {}, { clientIp: "new-visitor" })).status, 429);
+  assert.equal((await send(payload, {}, { clientIp: "new-visitor", now: context.now + 900 })).status, 200);
   assert.equal(db.prepare("SELECT count(*) AS n FROM feedback").get().n, 1);
 });
 

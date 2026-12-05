@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 export async function updateMatch(payload: Record<string, unknown>, supabase: SupabaseClient, teamId: number,
-  jsonResponse: (status: number, body: unknown) => Response): Promise<Response> {
+  jsonResponse: (status: number, body: unknown) => Response, userId: number): Promise<Response> {
 const id = Number(payload.id);
 const venue = payload.lekua;
 if (venue !== undefined && venue !== "Etxean" && venue !== "Kanpoan") {
@@ -9,7 +9,7 @@ if (venue !== undefined && venue !== "Etxean" && venue !== "Kanpoan") {
 }
 const stats = Array.isArray(payload.stats) ? payload.stats : null;
 if (!Number.isSafeInteger(id) || id < 1) return jsonResponse(400, { error: "Partida ez da baliozkoa" });
-if (!stats || stats.some((item) => !item || typeof item !== "object" || Array.isArray(item))) {
+if (!stats || stats.length > 500 || stats.some((item) => !item || typeof item !== "object" || Array.isArray(item))) {
   return jsonResponse(400, { error: "Jokalarien estatistikak ez dira baliozkoak" });
 }
 const playerIds = stats.map((item) => Number((item as Record<string, unknown>).id_jokalaria));
@@ -68,36 +68,16 @@ for (const item of stats) {
 }
 if (statsError) return jsonResponse(400, { error: statsError });
 
-const { error: matchUpdateError } = await supabase.from("partidak").update({
-  emaitza_geurea: ownScore, emaitza_aurkaria: opponentScore,
-  ...(venue === undefined ? {} : { lekua: venue }),
-}).eq("id_partida", id).eq("id_taldea", teamId);
-if (matchUpdateError) return jsonResponse(500, { error: "Ezin izan da partidaren emaitza eguneratu" });
-
-if (playerRows.length) {
-  const { error } = await supabase.from("partida_jokalariak").upsert(
-    playerRows.map((row) => ({ ...row, id_partida: id })),
-    { onConflict: "id_partida,id_jokalaria" },
-  );
-  if (error) return jsonResponse(500, { error: "Emaitza eguneratu da, baina jokalarien estatistikak ezin izan dira gorde" });
+if (sanctions.length > 2000) return jsonResponse(400, { error: "Zigor kopurua handiegia da" });
+const { data, error } = await supabase.rpc("save_team_match", {
+  p_user: userId, p_team: teamId, p_match: id,
+  p_score: { emaitza_geurea: ownScore, emaitza_aurkaria: opponentScore, ...(venue === undefined ? {} : { lekua: venue }) },
+  p_players: playerRows, p_unplayed: unplayedPlayerIds, p_sanctions: sanctions,
+});
+if (error) {
+  const status = ({ "42501": 403, "P0002": 404, "22023": 400, "23514": 400 } as Record<string, number>)[error.code] || 500;
+  return jsonResponse(status, { error: status === 403 ? "Ez duzu ekintza hori egiteko baimenik" : status === 404 ? "Ez da taldeko partida aurkitu" :
+    status === 400 ? "Partidaren datuak ez dira baliozkoak" : "Ezin izan da partida eguneratu" });
 }
-if (unplayedPlayerIds.length) {
-  const { error } = await supabase.from("partida_jokalariak").delete()
-    .eq("id_partida", id).in("id_jokalaria", unplayedPlayerIds);
-  if (error) return jsonResponse(500, { error: "Emaitza eguneratu da, baina jokalarien estatistikak ezin izan dira ezabatu" });
-}
-
-const { error: deleteSanctionsError } = await supabase.from("partidu_zigorrak")
-  .delete().eq("id_partida", id);
-if (deleteSanctionsError) {
-  return jsonResponse(500, { error: "Emaitza eguneratu da, baina aurreko zigorrak ezin izan dira eguneratu" });
-}
-if (sanctions.length) {
-  const { error } = await supabase.from("partidu_zigorrak")
-    .insert(sanctions.map((row) => ({ ...row, id_partida: id, minutua: 0 })));
-  if (error) {
-    return jsonResponse(500, { error: "Emaitza eta jokalarien estatistikak eguneratu dira, baina zigorrak ezin izan dira gorde" });
-  }
-}
-return jsonResponse(200, { ok: true, id });
+return jsonResponse(200, data);
 }

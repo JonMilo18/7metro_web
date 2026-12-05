@@ -76,6 +76,8 @@ export async function login(payload: Record<string, unknown>, supabase: Supabase
   const expiresIn = payload.p_keep_signed_in === true ? null : 12 * 60 * 60;
   const { error: sessionError } = await supabase.from("api_sessions").insert({
     token_hash: tokenHash,
+    rotated_at: new Date().toISOString(),
+    device_label: (request?.headers.get("user-agent") || "Gailu ezezaguna").slice(0, 120),
     user_id: user.id_erabiltzailea,
     // PostgreSQL float8 infinity keeps existing expiry checks and push cleanup valid.
     expires_at: expiresIn === null ? "Infinity" : Math.floor(Date.now() / 1000) + expiresIn,
