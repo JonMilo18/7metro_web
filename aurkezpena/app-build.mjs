@@ -9,7 +9,7 @@ export function mountedServiceWorker(source) {
   const resources = JSON.parse(shell[1]).map(path => `/app/${path.replace(/^\.\//, "")}`);
   // Keep the existing root registration and push subscription; only cache the /app area.
   const cacheSource = `// 7metro: /app mount, retaining the existing root PWA registration.
-const CACHE = "7metro-app-v${version}-mount1";
+const CACHE = "7metro-app-v${version}-mount2";
 const APP_BASE = new URL("/app/", self.location.origin);
 const SHELL = ${JSON.stringify(resources, null, 2)};
 self.addEventListener("install", event => {
@@ -34,7 +34,12 @@ self.addEventListener("fetch", event => {
         event.waitUntil(caches.open(CACHE).then(cache => cache.put(new URL("index.html", APP_BASE), response.clone())));
       }
       return response;
-    }).catch(async () => await caches.match(new URL("index.html", APP_BASE)) || new Response("Offline", {status:503})));
+    }).catch(async () => {
+      const saved = await caches.match(new URL("index.html", APP_BASE));
+      // Cloudflare redirects index.html to its directory. A cached redirected
+      // Response cannot be returned to an offline navigation with redirect:manual.
+      return saved ? new Response(saved.body, {status:saved.status,statusText:saved.statusText,headers:saved.headers}) : new Response("Offline", {status:503});
+    }));
     return;
   }
   event.respondWith(caches.match(request).then(hit => hit || fetch(request).then(response => {

@@ -59,13 +59,17 @@ test("the app build preserves PWA identity and the existing push registration", 
 
 test("the migration worker leaves the presentation uncached and keeps app offline navigation", async () => {
   const handlers = {};
-  const cacheKeys = ["7metro-v227", "7metro-app-v226-mount1", "7metro-app-v227-mount1", "another-application"];
+  const cacheKeys = ["7metro-v227", "7metro-app-v227-mount1", "7metro-app-v227-mount2", "another-application"];
   const deleted = [];
   const opened = [];
   const caches = {
     async keys() { return cacheKeys; },
     async delete(key) { deleted.push(key); },
-    async match() { return new Response("offline app"); }
+    async match() {
+      const response = new Response("offline app");
+      Object.defineProperty(response, "redirected", { value: true });
+      return response;
+    }
   };
   const self = {
     location: new URL("https://7-metro.com/sw.js"),
@@ -78,7 +82,7 @@ test("the migration worker leaves the presentation uncached and keeps app offlin
   let activation;
   handlers.activate({ waitUntil(task) { activation = task; } });
   await activation;
-  assert.deepEqual(deleted, ["7metro-v227", "7metro-app-v226-mount1"]);
+  assert.deepEqual(deleted, ["7metro-v227", "7metro-app-v227-mount1"]);
   for (const path of ["/", "/main.js", "/api/feedback"]) {
     let intercepted = false;
     handlers.fetch({ request: { url: `https://7-metro.com${path}`, method: "GET", mode: "navigate" }, respondWith() { intercepted = true; } });
@@ -86,7 +90,9 @@ test("the migration worker leaves the presentation uncached and keeps app offlin
   }
   let offline;
   handlers.fetch({ request: { url: "https://7-metro.com/app/", method: "GET", mode: "navigate" }, respondWith(task) { offline = task; } });
-  assert.equal(await (await offline).text(), "offline app");
+  const offlineResponse = await offline;
+  assert.equal(offlineResponse.redirected, false);
+  assert.equal(await offlineResponse.text(), "offline app");
   let navigation;
   handlers.notificationclick({ notification: { close() {}, data: { id: 21 } }, waitUntil(task) { navigation = task; } });
   await navigation;
