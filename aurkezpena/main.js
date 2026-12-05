@@ -208,6 +208,126 @@
   const tabs = [...document.querySelectorAll("[data-demo-tab]")];
   const frames = [...document.querySelectorAll(".frame")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = setupMotion();
+
+  function setupMotion() {
+    const active = new Set();
+    const ease = "cubic-bezier(.22, 1, .36, 1)";
+    let panelResize = null;
+    let menuAnimation = null;
+
+    // Nothing is hidden by default. Content and native controls still work
+    // without animation support, JavaScript, or an IntersectionObserver.
+    function animate(element, keyframes, options = {}, complete) {
+      if (reducedMotion.matches || document.hidden || !element.animate) return null;
+      const animation = element.animate(keyframes, { duration: 620, easing: ease, fill: "backwards", ...options });
+      active.add(animation);
+      animation.addEventListener("finish", () => { active.delete(animation); complete?.(); }, { once: true });
+      animation.addEventListener("cancel", () => active.delete(animation), { once: true });
+      return animation;
+    }
+
+    function settle() {
+      for (const animation of [...active]) animation.finish();
+    }
+    reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) settle(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
+    window.addEventListener("pagehide", settle);
+    if (Element.prototype.animate) document.documentElement.classList.add("motion-ready");
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const element = entry.target;
+          observer.unobserve(element);
+          element.dataset.reveal = "visible";
+          const siblings = [...element.parentElement.children].filter(child => child.hasAttribute("data-reveal"));
+          const delay = window.matchMedia("(min-width: 681px)").matches ? Math.max(0, siblings.indexOf(element)) % 3 * 85 : 0;
+          const rest = getComputedStyle(element).transform;
+          animate(element, [{ opacity: 0, transform: `${rest === "none" ? "" : rest} translateY(24px)` }, { opacity: 1, transform: rest }], { delay });
+        }
+      }, { threshold: .12, rootMargin: "0px 0px -24px 0px" });
+      document.querySelectorAll(".section-heading, .workflow-card, .board-feature-copy, .tactic-sheet, .match-grid article, .phone-shell, .player-copy, .connected-grid article, .faq-layout > div, .feedback-copy, .feedback-form, .closing-inner").forEach(element => {
+        element.dataset.reveal = "pending";
+        observer.observe(element);
+      });
+      // Keyboard navigation reveals controls immediately instead of making
+      // the focused element wait for a decorative entrance.
+      document.addEventListener("focusin", event => {
+        const element = event.target.closest("[data-reveal]");
+        if (!element) return;
+        observer.unobserve(element);
+        element.dataset.reveal = "visible";
+        for (const animation of active) if (animation.effect?.target === element) animation.finish();
+      });
+    }
+
+    document.querySelectorAll(".faq-list details").forEach(details => {
+      const summary = details.querySelector("summary");
+      let current = null;
+      let targetOpen = details.open;
+      summary.addEventListener("click", event => {
+        if (!current) targetOpen = details.open;
+        if (reducedMotion.matches || !details.animate) return;
+        event.preventDefault();
+        const from = details.getBoundingClientRect().height;
+        targetOpen = !targetOpen;
+        current?.cancel();
+        details.open = true;
+        const style = getComputedStyle(details);
+        const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+        const to = targetOpen ? details.getBoundingClientRect().height : summary.getBoundingClientRect().height + border;
+        details.style.overflow = "hidden";
+        const next = animate(details, [{ height: `${from}px` }, { height: `${to}px` }], { duration: 300 }, () => {
+          if (current !== next) return;
+          details.open = targetOpen;
+          details.style.overflow = "";
+          current = null;
+        });
+        current = next;
+        if (!next) { details.open = targetOpen; details.style.overflow = ""; }
+      });
+    });
+
+    return {
+      demo(panel, previous, fromHeight) {
+        if (panel === previous) return;
+        panelResize?.cancel();
+        const toHeight = demo.getBoundingClientRect().height;
+        if (Math.abs(toHeight - fromHeight) > 1) panelResize = animate(demo,
+          [{ height: `${fromHeight}px` }, { height: `${toHeight}px` }], { duration: 360 });
+        for (const animation of active) {
+          const target = animation.effect?.target;
+          if (previous && target instanceof Element && previous.contains(target)) animation.cancel();
+        }
+        animate(panel, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 380 });
+        panel.querySelectorAll(".bar-chart i").forEach((bar, index) => {
+          animate(bar, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 680, delay: 75 + index * 55, fill: "backwards" });
+        });
+        panel.querySelectorAll(".stats-summary > div").forEach((card, index) => {
+          animate(card, [{ opacity: .25, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 440, delay: index * 65, fill: "backwards" });
+        });
+      },
+      menu(open) {
+        menuAnimation?.cancel();
+        nav.removeAttribute("data-motion-closing");
+        nav.inert = false;
+        if (!window.matchMedia("(max-width: 680px)").matches || reducedMotion.matches) return;
+        if (!open) { nav.dataset.motionClosing = ""; nav.inert = true; }
+        const next = animate(nav, open
+          ? [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }]
+          : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: open ? 260 : 170 }, () => {
+          if (menuAnimation !== next) return;
+          nav.removeAttribute("data-motion-closing");
+          nav.inert = false;
+          menuAnimation = null;
+        });
+        menuAnimation = next;
+        if (!next) { nav.removeAttribute("data-motion-closing"); nav.inert = false; }
+      }
+    };
+  }
   let language = "eu";
   let animationTimer = null;
   let frame = 1;
@@ -298,8 +418,10 @@
   }
 
   function setMenu(open) {
+    const changed = menuToggle.getAttribute("aria-expanded") !== String(open);
     menuToggle.setAttribute("aria-expanded", String(open));
     nav.classList.toggle("is-open", open);
+    if (changed || !window.matchMedia("(max-width: 680px)").matches) motion.menu(open);
     updateMenuLabel();
   }
 
@@ -322,6 +444,8 @@
   }
 
   function selectDemo(name, focus = false) {
+    const previous = demo.querySelector(".demo-panel:not([hidden])");
+    const fromHeight = demo.getBoundingClientRect().height;
     if (name !== "prepare") stopAnimation();
     tabs.forEach(tab => {
       const selected = tab.dataset.demoTab === name;
@@ -330,6 +454,7 @@
       document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
       if (selected && focus) tab.focus({ preventScroll: true });
     });
+    motion.demo(demo.querySelector(".demo-panel:not([hidden])"), previous, fromHeight);
   }
 
   function jumpToDemo(name, play = false) {
