@@ -31,6 +31,7 @@ const files = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/main.js", ["main.js", "text/javascript; charset=utf-8"]],
+  ["/pwa-migration.js", ["pwa-migration.js", "text/javascript; charset=utf-8"]],
   ["/assets/logo-dark.png", ["assets/logo-dark.png", "image/png"]],
   ["/assets/logo-light.png", ["assets/logo-light.png", "image/png"]],
   ["/assets/favicon.png", ["assets/favicon.png", "image/png"]],

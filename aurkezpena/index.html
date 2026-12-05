@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060e1a">
   <meta name="description" content="7metro: eskubaloi entrenatzaileen eta jokalarien egunerokoa, leku bakarrean. Entrenamenduak, arbela, deialdiak eta estatistikak.">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://7-metro.com/">
   <title>7metro — Zure taldea. Zure jokoa.</title>
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
+  <script src="pwa-migration.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
@@ -33,7 +35,7 @@
           <span aria-hidden="true">/</span>
           <button type="button" data-lang="es" aria-pressed="false" lang="es">ES</button>
         </div>
-        <a class="button button-header" href="https://7-metro.com/" data-i18n="openApp">Ireki aplikazioa</a>
+        <a class="button button-header" href="https://7-metro.com/app/" data-i18n="openApp">Ireki aplikazioa</a>
       </div>
     </header>
   </div>
@@ -45,7 +47,7 @@
           <h1 id="hero-title"><span data-i18n="heroLine1">Zure taldea.</span><span data-i18n="heroLine2">Zure jokoa.</span><span class="text-blue" data-i18n="heroLine3">Dena, 7metron.</span></h1>
           <p class="hero-lead" data-i18n="heroLead">Prestatu hurrengo saioa. Antolatu taldea. Ulertu partida. Eskubaloi entrenatzaileen egunerokoa, leku bakarrean.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://7-metro.com/" data-i18n="heroCta">Hasi 7metro erabiltzen</a>
+            <a class="button button-primary" href="https://7-metro.com/app/" data-i18n="heroCta">Hasi 7metro erabiltzen</a>
             <a class="text-link light-link" href="#entrenatzaileak" data-i18n="explore">Ikusi zer egin dezakezun</a>
           </div>
           <p class="device-note"><svg aria-hidden="true"><use href="#icon-devices"></use></svg><span data-i18n="deviceNote">Mugikorrean, tabletan eta ordenagailuan.</span></p>
@@ -158,9 +160,9 @@
         </div>
       </section>
 
-      <section class="closing-section"><div class="wrap closing-inner"><p class="eyebrow" data-i18n="closingEyebrow">HURRENGO SAIOA HEMEN HASTEN DA</p><h2 data-i18n="closingTitle">Gutxiago antolatzen.<br>Gehiago entrenatzen.</h2><p data-i18n="closingLead">Zure eskubaloia, leku bakarrean.</p><a class="button button-white" href="https://7-metro.com/" data-i18n="closingCta">Ireki 7metro</a><div class="closing-court" aria-hidden="true"><span></span><span></span><span></span></div></div></section>
+      <section class="closing-section"><div class="wrap closing-inner"><p class="eyebrow" data-i18n="closingEyebrow">HURRENGO SAIOA HEMEN HASTEN DA</p><h2 data-i18n="closingTitle">Gutxiago antolatzen.<br>Gehiago entrenatzen.</h2><p data-i18n="closingLead">Zure eskubaloia, leku bakarrean.</p><a class="button button-white" href="https://7-metro.com/app/" data-i18n="closingCta">Ireki 7metro</a><div class="closing-court" aria-hidden="true"><span></span><span></span><span></span></div></div></section>
     </main>
-    <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#hasiera" aria-label="7metro · Hasiera" data-i18n-aria="homeLabel"><img src="assets/logo-light.png" width="415" height="314" loading="lazy" alt="7metro"></a><p data-i18n="footerTagline">Eskubaloia, zure erara.</p><div class="footer-links"><a href="#iritzia" data-i18n="navFeedback">Zure iritzia</a><a href="#galderak" data-i18n="navFaq">Galderak</a><a href="https://7-metro.com/" data-i18n="openApp">Ireki aplikazioa</a></div><small>© <span id="copyright-year">2026</span> 7metro. <span data-i18n="copyright">Eskubide guztiak erreserbatuta.</span></small></div></footer>
+    <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#hasiera" aria-label="7metro · Hasiera" data-i18n-aria="homeLabel"><img src="assets/logo-light.png" width="415" height="314" loading="lazy" alt="7metro"></a><p data-i18n="footerTagline">Eskubaloia, zure erara.</p><div class="footer-links"><a href="#iritzia" data-i18n="navFeedback">Zure iritzia</a><a href="#galderak" data-i18n="navFaq">Galderak</a><a href="https://7-metro.com/app/" data-i18n="openApp">Ireki aplikazioa</a></div><small>© <span id="copyright-year">2026</span> 7metro. <span data-i18n="copyright">Eskubide guztiak erreserbatuta.</span></small></div></footer>
 
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
     <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M7 15h2m4 0h4m-10 3h4"/></symbol>

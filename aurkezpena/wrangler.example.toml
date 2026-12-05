@@ -1,5 +1,5 @@
-# Tokiko txantiloia soilik. Ez da hedapenik konfiguratu edo egin.
-# Copy to wrangler.toml only when preparing the separate presentation site for hosting.
+# 7metro: aurkezpena / bidean eta aplikazioa /app/ bidean.
+# Routes are managed in Cloudflare's dashboard: 7-metro.com/* and www.7-metro.com.
 name = "7metro-aurkezpena"
 main = "worker.mjs"
 compatibility_date = "2026-12-05"

@@ -1,7 +1,22 @@
-7METRO — AURKEZPEN ORRIA (TOKIKO ZIRRIBORROA)
+7METRO — AURKEZPEN ORRIA ETA APLIKAZIOAREN SARRERA
 
-Aplikazioaren domeinu nagusia: https://7-metro.com/
-Aurkezpeneko aplikazioa irekitzeko botoiek helbide hori erabiltzen dute.
+Aurkezpena: https://7-metro.com/
+Aplikazioa: https://7-metro.com/app/
+Aurkezpeneko aplikazioa irekitzeko botoiek /app/ helbidea erabiltzen dute.
+
+EKOIZPENEKO BIDERATZEA
+Cloudflaren 7metro-aurkezpena Worker-ak aurkezpena eta aplikazioa zerbitzatzen ditu.
+Domains atalean 7-metro.com/* zone route-a Worker honi lotu behar zaio;
+www.7-metro.com domeinu pertsonalizatua ere Worker honi lotuta dago.
+Route-ak Cloudflaren panelean kudeatzen dira, ez Wrangler konfigurazioan.
+
+build.mjs-ek aplikazioaren fitxategi publikoak dist/app/ barrura kopiatzen ditu.
+app-build.mjs-ek /app/ oinarria, manifestua eta cachea egokitzen ditu.
+Instalatutako PWAren id-a eta erroko service-worker erregistroa mantentzen dira,
+push harpidetza bera erabiltzeko. Cacheak aplikazioaren /app/ bidea bakarrik hartzen du.
+Lehengo /index.html sarrera /app/ helbidera doa, query-parametroak mantenduta.
+Erroko manifestua, service worker-a eta fitxategi publiko zaharrak bateragarriak dira.
+Ez da erabiltzaileen localStorage edo IndexedDB edukia migratu edo garbitzen.
 
 Irekitzeko: sakatu bi aldiz karpeta honetako index.html fitxategia.
 Aurkezpena ikusteko ez du instalaziorik edo konturik behar.
@@ -31,10 +46,9 @@ PROBAK ETA ETORKIZUNEKO HOSTINGA
 Bigarren komandoak fitxategi publikoak dist/ karpetan prestatzen ditu soilik;
 ez du ezer igotzen. Datu-basea, gakoak eta zerbitzariaren kodea kanpoan uzten ditu.
 
-Cloudflaren aurrerago argitaratzeko worker.mjs eta wrangler.example.toml
-txantiloia prest daude. FEEDBACK_DB izeneko D1 lotura, SQL migrazioa eta
-FEEDBACK_RATE_SECRET sekretua konfiguratu beharko dira. Ez da loturarik,
-zerbitzurik edo datu-baserik sortu hodeian. Ez erabili Pythonen zerbitzari
+Cloudflaren worker.mjs eta wrangler.example.toml erabiltzen dira.
+FEEDBACK_DB izeneko D1 lotura, SQL migrazioa eta FEEDBACK_RATE_SECRET
+sekretua behar dira formularioak funtzionatzeko. Ez erabili Pythonen zerbitzari
 generikoa karpeta hau publikoki zerbitzatzeko: Nodeko aurrebistak eta build-ak
 fitxategi publikoen zerrenda esplizitua erabiltzen dute.
 
@@ -45,8 +59,7 @@ Arbelaren "Ikusi jokaldia" botoiak adibidezko animazioa martxan jartzen du.
 
 Karpeta hau autonomoa da: logoen eta zelaiaren kopiak assets/ barruan daude.
 Ez da aplikazioaren nabigazioa, service worker-a edo argitalpen-fluxua aldatu.
-Ez da web-orri hau igo edo argitaratu. Ez da Stripe edo ordainketa planik gehitu.
-Oraingoz bilatzaileen indexazioa desgaituta dago (noindex, nofollow).
+Bilatzaileen indexazioa gaituta dago eta URL kanonikoa https://7-metro.com/ da.
 
 Fitxategiak:
   index.html  — edukia
@@ -55,7 +68,9 @@ Fitxategiak:
   assets/     — 7metroren irudiak
   server.mjs  — tokiko aurrebista eta mezuen APIa (localhost soilik)
   backend/    — balidazioa, bidalketa-mugak eta datu-basearen eskema
-  worker.mjs  — Cloudflarerako egokigailua, argitaratu gabe
+  worker.mjs  — Cloudflarerako sarrera eta URLen bideratzea
+  app-files.mjs, app-build.mjs — aplikazioaren fitxategi publikoak /app/ bidean prestatzeko
+  pwa-migration.js — hasierako pantailan instalatutako bertsioaren sarrera egokitzeko
 
 Dokumentazio teknikoa:
 https://developers.cloudflare.com/workers/static-assets/binding/
