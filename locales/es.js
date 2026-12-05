@@ -6,6 +6,9 @@ window.SevenMetroLocales.es = {
   "name": "Español",
   "locale": "es-ES",
   "messages": {
+    "Hasierako pantailara gehitu": "Añadir a pantalla de inicio",
+    "Azpimarratutako izenak sakatuz dagokion atala edo aukera irekiko da.": "Pulsa los nombres subrayados para abrir la sección u opción correspondiente.",
+    "Ariketak partekatzean hainbat ariketa eta kategoria hauta ditzakezu aldi berean. Erabili «Ikusgaiak hautatu» edo garbitu hautaketa bidali aurretik.": "Al compartir ejercicios puedes seleccionar varios ejercicios y categorías a la vez. Usa «Seleccionar visibles» o limpia la selección antes de enviar.",
     "Gida-atal bat ikusgai": "1 sección de la guía visible",
     "Garbitu bilaketa": "Limpiar búsqueda",
     "Markagailua eta partida modua": "Marcador y modo partido",
