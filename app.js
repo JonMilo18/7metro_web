@@ -412,6 +412,7 @@ async function openTeam(id) {
   if (!selected) throw new Error(t("Aukeratutako taldea ez da aurkitu"));
   if (teamId !== Number(selected.id_taldea)) {
     resetExerciseEditor();
+    if (window.SessionRatings) window.SessionRatings.reset();
     if (window.SessionTemplates) window.SessionTemplates.reset();
     if (window.WeeklyTraining) window.WeeklyTraining.reset();
     sessionLoadSequence++; sessionEditorBusy = false; sessionReferenceExercises = [];
@@ -1293,7 +1294,7 @@ function renderSessionEditor() {
     editing ? t("Aldaketak gorde") : copying ? t("Kopia gorde") : t("Gorde entrenamendua");
   $("session-form").inert = Boolean(sessionEditorBusy);
   $("session-form").setAttribute("aria-busy", String(Boolean(sessionEditorBusy)));
-  document.querySelectorAll("[data-edit-session],[data-duplicate-session],[data-delete-session],[data-save-session-template],#session-template-open,#session-create,#session-submit,#session-cancel")
+  document.querySelectorAll("[data-edit-session],[data-duplicate-session],[data-delete-session],[data-rate-session],[data-save-session-template],#session-template-open,#session-create,#session-submit,#session-cancel")
     .forEach(function (button) { button.disabled = Boolean(sessionEditorBusy); });
 }
 
@@ -1860,6 +1861,7 @@ function renderSessions() {
       '<details class="session-options"><summary>' + esc(t("Aukerak")) + '</summary><div class="session-actions"><button class="btn secondary" type="button" data-view-session="' +
       Number(session.id_saio) + ("\">" + esc(t("Ikusi")) + "</button><button class=\"btn secondary\" type=\"button\" data-attendance-session=\"") +
       Number(session.id_saio) + ("\">" + esc(t("Asistentzia")) + "</button>") +
+      (window.SessionRatings && session.balorazio_irizpideak && session.balorazio_irizpideak.length ? '<button class="btn secondary" type="button" data-rate-session="' + Number(session.id_saio) + '" aria-haspopup="dialog" aria-controls="session-rating-dialog">' + esc(t("Baloratu")) + '</button>' : '') +
       '<button class="btn secondary" type="button" data-edit-session="' + Number(session.id_saio) + '">' + esc(t("Editatu")) + '</button>' +
       '<button class="btn secondary" type="button" data-duplicate-session="' + Number(session.id_saio) + '">' + esc(t("Bikoiztu")) + '</button>' +
       '<button class="btn secondary" type="button" data-save-session-template="' + Number(session.id_saio) + '">' + esc(t("Txantiloi gisa gorde")) + '</button>' +
@@ -5142,6 +5144,10 @@ $("save-attendance").addEventListener("click", async function () {
 document.addEventListener("click", async function (event) {
   var target = event.target.closest("button");
   if (!target) return;
+  if (target.hasAttribute("data-rate-session")) {
+    if (window.SessionRatings) window.SessionRatings.open(target.dataset.rateSession, target);
+    return;
+  }
   if (target.hasAttribute("data-edit-exercise")) { openExerciseEditor(target.dataset.editExercise); return; }
   if (target.hasAttribute("data-plan-event")) {
     openPlanningActivity(target.dataset.planEvent, target.dataset.planEventId);

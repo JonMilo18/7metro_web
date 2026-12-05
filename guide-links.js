@@ -4,7 +4,7 @@
   function destination(section, target, extra) { return Object.assign({ section: section, target: target || null }, extra || {}); }
   var defaults = {
     teams: destination("v-players"), home: destination("v-home"), exercises: destination("v-board"), board: destination("v-board"),
-    training: destination("v-sessions"), ratings: destination("v-sessions", "#sessions-list", { review: true }), templates: destination("v-sessions"),
+    training: destination("v-sessions"), ratings: destination("v-sessions", "#session-rating-title", { review: true, openRating: true }), templates: destination("v-sessions"),
     planning: destination("v-planning"), players: destination("v-players"), portal: destination("v-player-management"),
     matches: destination("v-matches"), scoreboard: destination("v-scoreboard"), stats: destination("v-stats"),
     friends: destination("v-friends"), player: destination("v-more", "#open-player-mode", { playerTab: "home" }), settings: destination("v-more")
@@ -22,9 +22,10 @@
     "Animazioa ikusi": destination("v-board", "#board-animation-play"), "Gelditu": destination("v-board", "#board-animation-play"),
     "Aurrekoarekin batera": destination("v-sessions", "#session-selected"), "Gorde entrenamendua": destination("v-sessions", "#session-submit"),
     "Balorazio-irizpideak": destination("v-sessions", "#session-rating-settings"), "+ Gehitu irizpidea": destination("v-sessions", "#session-rating-add"),
-    "Entrenamenduaren balorazioa": destination("v-sessions", "#saved-session-rating", { review: true }),
-    "Gorde balorazioa": destination("v-sessions", "#session-rating-save", { review: true }),
-    "Irizpideak editatu": destination("v-sessions", "#session-rating-edit", { review: true }),
+    "Entrenamenduaren balorazioa": destination("v-sessions", "#session-rating-title", { review: true, openRating: true }),
+    "Baloratu": destination("v-sessions", "#session-rating-title", { review: true, openRating: true }),
+    "Gorde balorazioa": destination("v-sessions", "#session-rating-save", { review: true, openRating: true }),
+    "Irizpideak editatu": destination("v-sessions", "#session-rating-edit", { review: true, openRating: true }),
     "Txantiloi gisa gorde": destination("v-sessions", "[data-save-session-template]"),
     "Txantiloiak": destination("v-sessions", "#session-template-open", { openTemplates: true }),
     "Bikoiztu": destination("v-sessions", "#sessions-list"), "Berreskuratu zirriborroa": destination("v-sessions", "#session-draft-restore"),
@@ -62,7 +63,7 @@
     }
     if (context === "settings" && match === "Partekatu") return destination("v-more", "#install-status");
     if (label === "+") return context === "matches" ? destination("v-matches", "#match-create-panel") : destination("v-sessions", "#session-create-panel");
-    if (normalize(label) === normalize(t("Garbitu"))) return context === "ratings" ? destination("v-sessions", "#session-rating-fields", { review: true }) : defaults[context];
+    if (normalize(label) === normalize(t("Garbitu"))) return context === "ratings" ? destination("v-sessions", "#session-rating-fields", { review: true, openRating: true }) : defaults[context];
     if (normalize(label) === normalize(t("Birkargatu"))) return destination("v-home", "[data-refresh]");
     if (label === "i") return destination("v-home", ".info-toggle");
     return global[match] || defaults[context];
@@ -140,6 +141,11 @@
       else { section = "v-sessions"; target = "#sessions-list"; }
     }
     selectSection(section);
+    if (route.openRating && section === "v-session-detail" && window.SessionRatings && !$("saved-session-rate").hidden) {
+      window.SessionRatings.open(selected, $("saved-session-rate"));
+      focusTarget($("session-rating-dialog"), target);
+      return;
+    }
     if (route.planView) document.querySelector('[data-plan-view="' + route.planView + '"]').click();
     if (route.friendsView) setFriendsView(route.friendsView);
     if (route.coachTab) { portalState.coachTab = route.coachTab; portalRenderCoach(); }

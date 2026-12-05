@@ -142,6 +142,8 @@ window.SevenMetroLocales.es = {
     "Gorde balorazioa": "Guardar valoración",
     "Birkargatu entrenamendua": "Recargar entrenamiento",
     "Baloratu gabe": "Sin valorar",
+    "Baloratu": "Valorar",
+    "Gorde gabeko balorazioa baztertu nahi duzu?": "¿Quieres descartar la valoración sin guardar?",
     "Balorazioa: {value}/5 · {count}/{total}": "Valoración: {value}/5 · {count}/{total}",
     "{count}/5 izar": "{count}/5 estrellas",
     "Gorde gabeko aldaketak": "Cambios sin guardar",

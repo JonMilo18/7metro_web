@@ -950,6 +950,19 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 .session-rating-footer>.btn[hidden],#session-rating-form[hidden]{display:none!important}
 #session-rating-status{font-size:.85rem;overflow-wrap:anywhere;margin:10px 0 0}
 .session-card-rating{display:block;color:var(--muted);font-size:.8rem;margin:6px 0 0}
+.session-rating-dialog{max-width:660px}
+.session-rating-dialog [hidden],#saved-session-rate[hidden],#saved-session-rating-summary[hidden]{display:none!important}
+.session-rating-dialog .attendance-dialog-head h2{min-width:0;overflow-wrap:anywhere;font-size:1.15rem}
+.session-rating-dialog .attendance-dialog-head>.btn{width:auto;flex:none;margin:0}
+.session-rating-dialog .session-rating-heading{align-items:flex-start;margin-bottom:12px}
+.session-rating-session{min-width:0;flex:1 1 200px;overflow-wrap:anywhere}
+.session-rating-session h3{margin:0 0 6px;font-size:1rem}
+.session-rating-session p{margin:0;font-size:.85rem}
+.session-rating-dialog .session-rating-heading>.btn{font-size:.8rem;min-height:44px}
+.session-rating-dialog .session-rating-footer{position:sticky;bottom:calc(-1 * clamp(18px,4vw,30px));z-index:1;margin-bottom:calc(-1 * clamp(18px,4vw,30px));padding:16px 0 clamp(18px,4vw,30px);border-top:1px solid var(--line);background:var(--bg)}
+.session-rating-dialog .session-rating-footer #session-rating-status{flex-basis:100%;margin:0}
+body:has(#session-rating-dialog[open]){overflow:hidden}
+@media(max-width:767px){.session-rating-dialog .session-rating-footer{bottom:-16px;margin-bottom:-16px;padding-bottom:16px}}
 
 /* Searchable application guide, available from More. */
 .guide-back{width:auto;margin:0 0 16px}
@@ -975,7 +988,7 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 .guide-inline-link:hover{background:rgba(40,101,255,.13)}
 .guide-inline-link:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 </style>
-<link rel="stylesheet" href="insights.css?v=228"><link rel="stylesheet" href="portal.css?v=228"><link rel="stylesheet" href="motion.css?v=228">
+<link rel="stylesheet" href="insights.css?v=229"><link rel="stylesheet" href="portal.css?v=229"><link rel="stylesheet" href="motion.css?v=229">
 </head>
 <body>
 <div id="app">
@@ -1193,19 +1206,10 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
     <section id="v-session-detail">
       <button class="btn secondary" type="button" data-back-sessions>← Saioetara itzuli</button>
       <h1 id="saved-session-title">Entrenamendua</h1><p class="sub" id="saved-session-meta"></p>
-      <div class="session-actions session-detail-actions"><button class="btn secondary" id="saved-session-edit" type="button" data-edit-session>Editatu</button><button class="btn secondary" id="saved-session-duplicate" type="button" data-duplicate-session>Bikoiztu</button><button class="btn secondary" id="saved-session-template" type="button" data-save-session-template>Txantiloi gisa gorde</button><button class="btn secondary" id="saved-session-share" type="button" data-share-session>Partekatu</button><button class="btn danger" id="saved-session-delete" type="button" data-delete-session>Ezabatu</button></div>
+      <div class="session-actions session-detail-actions"><button class="btn secondary" id="saved-session-edit" type="button" data-edit-session>Editatu</button><button class="btn secondary" id="saved-session-duplicate" type="button" data-duplicate-session>Bikoiztu</button><button class="btn secondary" id="saved-session-template" type="button" data-save-session-template>Txantiloi gisa gorde</button><button class="btn secondary" id="saved-session-share" type="button" data-share-session>Partekatu</button><button class="btn secondary" id="saved-session-rate" type="button" data-rate-session aria-haspopup="dialog" aria-controls="session-rating-dialog" hidden>Baloratu</button><button class="btn danger" id="saved-session-delete" type="button" data-delete-session>Ezabatu</button></div>
       <div class="card"><div class="toolbar"><h2>Bertaratze-erantzunak</h2><button class="btn secondary" id="saved-session-responses-refresh" type="button">Birkargatu</button></div><p class="muted">Aurreikuspen hauek ez dute entrenamenduko benetako asistentzia aldatzen.</p><div id="saved-session-responses"></div><button class="btn secondary" id="saved-session-attendance" type="button">Asistentzia apuntatu</button></div>
       <div class="card training-session-overview"><span class="training-overview-label">SAIOAREN HELBURUA</span><p id="saved-session-goal">Helbururik gabe</p><div id="saved-session-cycle" class="muted"></div></div>
-      <div class="card" id="saved-session-rating">
-        <div class="session-rating-heading"><h2>Entrenamenduaren balorazioa</h2><button class="btn secondary" id="session-rating-edit" type="button" data-edit-session>Irizpideak editatu</button></div>
-        <p id="session-rating-summary"></p>
-        <p class="muted" id="session-rating-empty-saved">Ez dago balorazio-irizpiderik. Gehitu entrenamendua editatzean.</p>
-        <form id="session-rating-form" hidden>
-          <div id="session-rating-fields"></div>
-          <div class="session-rating-footer"><button class="btn" id="session-rating-save" type="submit" disabled>Gorde balorazioa</button><button class="btn secondary" id="session-rating-reload" type="button" hidden>Birkargatu entrenamendua</button></div>
-        </form>
-        <p id="session-rating-status" role="status" aria-live="polite"></p>
-      </div>
+      <p class="session-card-rating" id="saved-session-rating-summary" hidden></p>
       <div class="toolbar"><h2>Ariketen sekuentzia</h2><strong class="training-total" id="saved-session-total">0 min</strong></div>
       <div id="saved-session-exercises" class="training-exercise-grid"></div>
     </section>
@@ -1571,6 +1575,18 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
   </div>
 </div>
 </main>
+  <dialog id="session-rating-dialog" class="attendance-dialog session-rating-dialog" aria-labelledby="session-rating-title" aria-describedby="session-rating-name">
+    <div class="attendance-dialog-inner">
+      <div class="attendance-dialog-head"><h2 id="session-rating-title">Entrenamenduaren balorazioa</h2><button class="btn secondary" id="session-rating-close" type="button">Itxi</button></div>
+      <div class="session-rating-heading"><div class="session-rating-session"><h3 id="session-rating-name"></h3><p class="muted" id="session-rating-meta"></p></div><button class="btn secondary" id="session-rating-edit" type="button">Irizpideak editatu</button></div>
+      <p id="session-rating-summary"></p>
+      <p class="muted" id="session-rating-empty-saved" hidden>Ez dago balorazio-irizpiderik. Gehitu entrenamendua editatzean.</p>
+      <form id="session-rating-form" hidden>
+        <div id="session-rating-fields"></div>
+        <div class="session-rating-footer"><button class="btn" id="session-rating-save" type="submit" disabled>Gorde balorazioa</button><button class="btn secondary" id="session-rating-reload" type="button" hidden>Birkargatu entrenamendua</button><p id="session-rating-status" role="status" aria-live="polite"></p></div>
+      </form>
+    </div>
+  </dialog>
   <dialog id="portal-event-dialog" class="attendance-dialog" aria-labelledby="portal-event-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="portal-event-title">Deialdia eta erantzunak</h2><button class="btn secondary" id="portal-event-close" type="button">Itxi</button></div><div class="toolbar"><p id="portal-event-name" class="muted"></p><button class="btn secondary" id="portal-event-refresh" type="button">Birkargatu</button></div><p id="portal-event-error" class="notice error" role="alert" hidden></p><div id="portal-event-content"></div></div></dialog>
   <dialog id="portal-response-dialog" class="attendance-dialog" aria-labelledby="portal-response-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="portal-response-title">Bertaratzea baieztatu</h2><button class="btn secondary" id="portal-response-close" type="button">Itxi</button></div><p id="portal-response-name" class="muted"></p><form id="portal-response-form" class="stack"><label class="hidden">Erantzuna<select id="portal-response-value" required><option value="yes">Banoa</option><option value="no">Ezin dut</option><option value="maybe">Zalantzan</option></select></label><div class="portal-answer-options" role="group" aria-label="Erantzuna"><button type="button" data-portal-answer="yes" aria-pressed="true">Banoa</button><button type="button" data-portal-answer="no" aria-pressed="false">Ezin dut</button><button type="button" data-portal-answer="maybe" aria-pressed="false">Zalantzan</button></div><details id="portal-response-note-details"><summary>Ohar bat gehitu</summary><label>Oharra (aukerakoa)<textarea id="portal-response-note" maxlength="500"></textarea></label></details><p class="muted">Erantzuna eta oharra entrenatzaileak ikusiko ditu.</p><p id="portal-response-error" class="notice error" role="alert" hidden></p><button class="btn" type="submit">Erantzuna gorde</button></form></div></dialog>
   <dialog id="board-fullscreen-dialog" aria-label="Ariketa-arbela"></dialog>
@@ -1642,25 +1658,25 @@ body.score-match-active{overflow:hidden;overscroll-behavior:none}
 <dialog id="offline-pending-dialog" class="attendance-dialog" aria-labelledby="offline-pending-title"><div class="attendance-dialog-inner"><div class="attendance-dialog-head"><h2 id="offline-pending-title">Gordetzeko zain</h2><button class="btn secondary" id="offline-pending-close" type="button">Itxi</button></div><ul id="offline-pending-list" class="list"></ul><button class="btn secondary" id="offline-sync-retry" type="button">Berriro saiatu</button></div></dialog>
 <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" aria-label="Kargatzen" hidden><div class="loading-indicator-content"><span class="passes" aria-hidden="true"><i></i><i></i><i></i></span><span>Kargatzen…</span></div></div>
 </div>
-<script src="locales/es.js?v=228" defer></script>
-<script src="i18n.js?v=228" defer></script>
-<script src="training-time.js?v=228" defer></script>
-<script src="insights-data.js?v=228" defer></script>
-<script src="portal.js?v=228" defer></script>
-<script src="portal-events.js?v=228" defer></script>
-<script src="portal-calendar.js?v=228" defer></script>
-<script src="push.js?v=228" defer></script>
-<script src="motion.js?v=228" defer></script>
-<script src="offline.js?v=228" defer></script>
-<script src="paginated-data.js?v=228" defer></script>
-<script src="app.js?v=228" defer></script>
-<script src="guide-links.js?v=228" defer></script>
-<script src="session-ratings.js?v=228" defer></script>
-<script src="session-templates.js?v=228" defer></script>
-<script src="player-statistics.js?v=228" defer></script>
-<script src="weekly-training.js?v=228" defer></script>
-<script src="inbox.js?v=228" defer></script>
-<script src="report-pdf.js?v=228" defer></script>
-<script src="insights.js?v=228" defer></script>
+<script src="locales/es.js?v=229" defer></script>
+<script src="i18n.js?v=229" defer></script>
+<script src="training-time.js?v=229" defer></script>
+<script src="insights-data.js?v=229" defer></script>
+<script src="portal.js?v=229" defer></script>
+<script src="portal-events.js?v=229" defer></script>
+<script src="portal-calendar.js?v=229" defer></script>
+<script src="push.js?v=229" defer></script>
+<script src="motion.js?v=229" defer></script>
+<script src="offline.js?v=229" defer></script>
+<script src="paginated-data.js?v=229" defer></script>
+<script src="app.js?v=229" defer></script>
+<script src="guide-links.js?v=229" defer></script>
+<script src="session-ratings.js?v=229" defer></script>
+<script src="session-templates.js?v=229" defer></script>
+<script src="player-statistics.js?v=229" defer></script>
+<script src="weekly-training.js?v=229" defer></script>
+<script src="inbox.js?v=229" defer></script>
+<script src="report-pdf.js?v=229" defer></script>
+<script src="insights.js?v=229" defer></script>
 </body>
 </html>

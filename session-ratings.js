@@ -1,6 +1,7 @@
 "use strict";
 (function () {
-  var active = null, generation = 0;
+  var active = null, generation = 0, opener = null;
+  var dialog = $("session-rating-dialog");
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9Z"/></svg>';
   function criteria(session) { return Array.isArray(session.balorazio_irizpideak) ? session.balorazio_irizpideak : []; }
   function scores(session) { return session.balorazio_puntuak || {}; }
@@ -47,18 +48,29 @@
     });
     $("session-rating-summary").textContent = summary({ balorazio_irizpideak: active.criteria, balorazio_puntuak: selected });
     $("session-rating-save").disabled = active.busy || same(selected, active.expected);
+    $("session-rating-close").disabled = active.busy;
+    $("session-rating-edit").disabled = active.busy;
+    $("session-rating-reload").disabled = active.busy;
+  }
+  function metadata() {
+    $("session-rating-name").textContent = active.session.helburu_taktikoa || t("Entrenamendua");
+    $("session-rating-meta").textContent = [formatDay(active.session), active.session.lekua].filter(Boolean).join(" · ");
   }
   function render(session) {
     generation++;
-    active = { team: teamId, id: Number(session.id_saio), token: token, criteria: criteria(session), expected: Object.assign({}, scores(session)), busy: false };
-    $("session-rating-edit").dataset.editSession = String(session.id_saio);
+    active = { team: teamId, id: Number(session.id_saio), token: token, session: session, criteria: criteria(session), expected: Object.assign({}, scores(session)), busy: false };
+    metadata();
     $("session-rating-status").textContent = "";
     $("session-rating-reload").hidden = true;
     $("session-rating-form").hidden = !active.criteria.length;
     $("session-rating-empty-saved").hidden = Boolean(active.criteria.length);
     $("session-rating-fields").inert = false;
+    renderFields(active.expected);
+    update();
+  }
+  function renderFields(selected) {
     $("session-rating-fields").innerHTML = active.criteria.map(function (item) {
-      var value = active.expected[item.id] || 0;
+      var value = selected[item.id] || 0;
       return '<fieldset class="session-rating-row" data-criterion="' + esc(item.id) + '"><legend>' + esc(item.label) + '</legend><div class="session-rating-controls"><div class="session-rating-stars">' +
         [1, 2, 3, 4, 5].map(function (number) {
           return '<label class="session-rating-star" data-star="' + number + '" title="' + esc(t("{count}/5 izar", { count: number })) + '"><input type="radio" name="rating-' +
@@ -67,9 +79,60 @@
         }).join("") + '</div><button type="button" class="session-rating-clear" data-clear-rating="' + esc(item.id) + '">' + esc(t("Garbitu")) +
         '</button></div><small data-rating-value></small></fieldset>';
     }).join("");
-    update();
+  }
+  function detail(session) {
+    var hasCriteria = Boolean(criteria(session).length);
+    $("saved-session-rate").hidden = !hasCriteria;
+    $("saved-session-rate").dataset.rateSession = String(session.id_saio);
+    $("saved-session-rating-summary").hidden = !hasCriteria;
+    $("saved-session-rating-summary").textContent = summary(session);
+  }
+  function refreshList() {
+    var expanded = Array.from(document.querySelectorAll("#sessions-list .session-options[open]")).map(function (item) {
+      return item.closest("[data-session-card]").dataset.sessionCard;
+    });
+    renderSessions();
+    expanded.forEach(function (id) {
+      var options = document.querySelector('#sessions-list [data-session-card="' + id + '"] .session-options');
+      if (options) options.open = true;
+    });
+  }
+  function close(force, restoreFocus) {
+    if (!force && active && (active.busy || (!same(selectedScores(), active.expected) && !confirm(t("Gorde gabeko balorazioa baztertu nahi duzu?"))))) return false;
+    var state = active, target = opener;
+    active = null; opener = null; generation++;
+    if (dialog.open) dialog.close();
+    if (restoreFocus !== false && state) {
+      if (!target || !target.isConnected || !target.getClientRects().length) target = document.querySelector('section.on [data-rate-session="' + state.id + '"]');
+      if (!target || !target.getClientRects().length) target = document.querySelector('section.on [data-view-session="' + state.id + '"]');
+      if (target) target.focus({ preventScroll: true });
+    }
+    return true;
+  }
+  function open(id, trigger) {
+    if (sessionEditorBusy || (active && active.busy)) return;
+    var session = sessions.find(function (item) { return Number(item.id_saio) === Number(id); });
+    if (!session) return notify(t("Ezin izan da entrenamendua aurkitu. Birkargatu zerrenda."), "error");
+    if (!criteria(session).length) return;
+    if (dialog.open && !close(false, false)) return;
+    opener = trigger || document.activeElement;
+    render(session); dialog.showModal();
+    var first = $("session-rating-fields").querySelector("input:checked") || $("session-rating-fields").querySelector("input");
+    if (first) first.focus({ preventScroll: true });
   }
   function current(state, version) { return active === state && generation === version && teamId === state.team && token === state.token; }
+  $("session-rating-close").addEventListener("click", function () { close(); });
+  dialog.addEventListener("cancel", function (event) { event.preventDefault(); close(); });
+  dialog.addEventListener("close", function () { if (!dialog.open && active) { active = null; opener = null; generation++; } });
+  dialog.addEventListener("click", function (event) {
+    if (event.target !== dialog) return;
+    var rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
+  });
+  $("session-rating-edit").addEventListener("click", function () {
+    var id = active && active.id;
+    if (id && close()) openSessionEditor(id, false);
+  });
   $("session-rating-add").addEventListener("click", function () {
     var items = editorCriteria(); if (items.length >= 20) return;
     items.push({ id: crypto.randomUUID(), label: "" }); setCriteria(items);
@@ -90,7 +153,7 @@
     $("session-rating-status").textContent = t("Gorde gabeko aldaketak"); update();
   });
   $("session-rating-form").addEventListener("submit", async function (event) {
-    event.preventDefault(); if (!active || active.busy) return;
+    event.preventDefault(); if (!active || active.busy || !dialog.open) return;
     var state = active, version = generation, selected = selectedScores();
     state.busy = true; $("session-rating-fields").inert = true; update();
     $("session-rating-status").textContent = t("Gordetzen...");
@@ -100,8 +163,9 @@
       if (!current(state, version)) return;
       tables.saioak = records("saioak").filter(function (row) { return Number(row.id_saio) !== state.id; }).concat([result.session]);
       sessions = records("saioak").slice().sort(function (a, b) { return String(b.data_ordua).localeCompare(String(a.data_ordua)); });
-      renderSessions(); render(result.session);
-      $("session-rating-status").textContent = t("Balorazioa gorde da");
+      refreshList();
+      if (Number($("v-session-detail").dataset.sessionId) === state.id) detail(result.session);
+      close(true); notify(t("Balorazioa gorde da"), "success");
     } catch (error) {
       if (current(state, version)) {
         $("session-rating-status").textContent = error.message;
@@ -111,23 +175,24 @@
   });
   $("session-rating-reload").addEventListener("click", async function () {
     if (!active || active.busy) return;
-    var state = active, version = generation; this.disabled = true;
+    if (!same(selectedScores(), active.expected) && !confirm(t("Gorde gabeko balorazioa baztertu nahi duzu?"))) return;
+    var state = active, version = generation; state.busy = true; $("session-rating-fields").inert = true; update();
     try {
       var result = await request({ action: "pwa_get_session", team_id: state.team, id: state.id });
       if (!current(state, version)) return;
-      cacheSessionSource(result); renderSavedSession(state.id);
+      cacheSessionSource(result); refreshList(); render(result.session);
+      if (Number($("v-session-detail").dataset.sessionId) === state.id) detail(result.session);
     } catch (error) { if (current(state, version)) $("session-rating-status").textContent = error.message; }
-    finally { this.disabled = false; }
+    finally { if (current(state, version)) { state.busy = false; $("session-rating-fields").inert = false; update(); } }
   });
   window.addEventListener("languagechange", function () {
     var details = $("session-rating-settings"), open = details.open;
     setCriteria(editorCriteria()); details.open = open;
     if (active) {
-      var selected = selectedScores(), expected = active.expected;
-      render({ id_saio: active.id, balorazio_irizpideak: active.criteria, balorazio_puntuak: selected });
-      active.expected = expected; update();
+      renderFields(selectedScores()); metadata(); update();
+      if (active.busy) $("session-rating-status").textContent = t("Gordetzen...");
     }
   });
-  window.SessionRatings = { criteria: editorCriteria, setCriteria: setCriteria, render: render, summary: summary,
-    reset: function () { active = null; generation++; } };
+  window.SessionRatings = { criteria: editorCriteria, setCriteria: setCriteria, render: detail, summary: summary, open: open,
+    reset: function () { close(true, false); } };
 })();
