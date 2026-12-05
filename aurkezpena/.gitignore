@@ -1,0 +1,5 @@
+.data/
+dist/
+.wrangler/
+.dev.vars
+wrangler.toml

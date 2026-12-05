@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060e1a">
+  <meta name="description" content="7metro: eskubaloi entrenatzaileen eta jokalarien egunerokoa, leku bakarrean. Entrenamenduak, arbela, deialdiak eta estatistikak.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>7metro — Zure taldea. Zure jokoa.</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#edukia" data-i18n="skip">Joan edukira</a>
+  <div class="dark-intro" id="hasiera">
+    <header class="site-header wrap">
+      <a class="brand" href="#hasiera" aria-label="7metro · Hasiera" data-i18n-aria="homeLabel">
+        <img src="assets/logo-dark.png" width="1442" height="1091" alt="7metro">
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ireki menua" data-i18n-aria="menuOpen">
+        <span></span><span></span>
+      </button>
+      <nav id="main-nav" class="main-nav" aria-label="Menu nagusia" data-i18n-aria="navLabel">
+        <a href="#entrenatzaileak" data-i18n="navCoaches">Entrenatzaileentzat</a>
+        <a href="#jokalariak" data-i18n="navPlayers">Jokalarientzat</a>
+        <a href="#galderak" data-i18n="navFaq">Galderak</a>
+        <a href="#iritzia" data-i18n="navFeedback">Zure iritzia</a>
+      </nav>
+      <div class="header-actions">
+        <div class="language-switch" role="group" aria-label="Hizkuntza" data-i18n-aria="language">
+          <button type="button" data-lang="eu" aria-pressed="true" lang="eu">EU</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-lang="es" aria-pressed="false" lang="es">ES</button>
+        </div>
+        <a class="button button-header" href="https://7-metro.com/" data-i18n="openApp">Ireki aplikazioa</a>
+      </div>
+    </header>
+  </div>
+  <main id="edukia">
+    <div class="hero-dark">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heroEyebrow">ESKUBALOIA, ZURE ERARA</span></p>
+          <h1 id="hero-title"><span data-i18n="heroLine1">Zure taldea.</span><span data-i18n="heroLine2">Zure jokoa.</span><span class="text-blue" data-i18n="heroLine3">Dena, 7metron.</span></h1>
+          <p class="hero-lead" data-i18n="heroLead">Prestatu hurrengo saioa. Antolatu taldea. Ulertu partida. Eskubaloi entrenatzaileen egunerokoa, leku bakarrean.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://7-metro.com/" data-i18n="heroCta">Hasi 7metro erabiltzen</a>
+            <a class="text-link light-link" href="#entrenatzaileak" data-i18n="explore">Ikusi zer egin dezakezun</a>
+          </div>
+          <p class="device-note"><svg aria-hidden="true"><use href="#icon-devices"></use></svg><span data-i18n="deviceNote">Mugikorrean, tabletan eta ordenagailuan.</span></p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="product-demo" aria-label="7metroren erakustaldi interaktiboa" data-i18n-aria="demoLabel">
+            <div class="demo-topbar"><span class="demo-wordmark"><b>7</b>metro</span><span class="example-label" data-i18n="demoExample">Adibidezko ikuspegia</span></div>
+            <div class="demo-tabs" role="tablist" aria-label="Ezagutu aplikazioa" data-i18n-aria="demoTabsLabel">
+              <button type="button" role="tab" id="tab-prepare" aria-controls="panel-prepare" aria-selected="true" data-demo-tab="prepare"><svg aria-hidden="true"><use href="#icon-board"></use></svg><span data-i18n="demoPrepare">Prestatu</span></button>
+              <button type="button" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false" tabindex="-1" data-demo-tab="play"><svg aria-hidden="true"><use href="#icon-whistle"></use></svg><span data-i18n="demoPlay">Jokatu</span></button>
+              <button type="button" role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="false" tabindex="-1" data-demo-tab="analyze"><svg aria-hidden="true"><use href="#icon-chart"></use></svg><span data-i18n="demoAnalyze">Aztertu</span></button>
+            </div>
+            <div id="panel-prepare" class="demo-panel" role="tabpanel" aria-labelledby="tab-prepare">
+              <div class="demo-heading"><div><span class="micro-label" data-i18n="boardLabel">ARBELA ETA ANIMAZIOAK</span><h2 data-i18n="boardTitle">Ideiatik jokaldira.</h2></div><span class="demo-pill">6:0</span></div>
+              <div class="tactical-board" id="tactical-board">
+                <svg class="court" viewBox="0 0 720 440" role="img" aria-label="Eskubaloi jokaldi baten adibidea" data-i18n-aria="courtLabel">
+                  <defs><pattern id="court-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="currentColor" stroke-opacity=".04"/></pattern><marker id="run-tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#d8f676" stroke-width="1.5"/></marker></defs>
+                  <rect width="720" height="440" fill="url(#court-grid)"/>
+                  <g class="court-lines" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M30 30H662V410H30Z"/><path d="M662 84C465 84 408 133 408 220S465 356 662 356"/><path d="M662 32C350 32 300 106 300 220S350 408 662 408" stroke-dasharray="8 9"/><path d="M662 183H690V257H662M676 183V257M662 198H690M662 213H690M662 228H690M662 243H690"/><path d="M466 207V233M508 214V226"/>
+                  </g>
+                  <g class="run-lines" fill="none" stroke="#d8f676" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#run-tip)"><path d="M165 112Q264 86 323 166"/><path d="M195 311Q285 348 355 268"/><path d="M335 219Q385 171 441 180"/></g>
+                  <g class="defender"><circle cx="462" cy="109" r="18"/><text x="462" y="115">2</text></g>
+                  <g class="defender"><circle cx="435" cy="179" r="18"/><text x="435" y="185">4</text></g>
+                  <g class="defender"><circle cx="435" cy="260" r="18"/><text x="435" y="266">5</text></g>
+                  <g class="defender"><circle cx="462" cy="330" r="18"/><text x="462" y="336">3</text></g>
+                  <g class="defender"><circle cx="551" cy="68" r="18"/><text x="551" y="74">7</text></g>
+                  <g class="defender"><circle cx="551" cy="371" r="18"/><text x="551" y="377">6</text></g>
+                  <g class="goalkeeper"><circle cx="635" cy="220" r="18"/><text x="635" y="226">1</text></g>
+                  <g class="attacker runner-a"><circle cx="158" cy="109" r="20"/><text x="158" y="115">9</text></g>
+                  <g class="attacker runner-b"><circle cx="180" cy="317" r="20"/><text x="180" y="323">11</text></g>
+                  <g class="attacker runner-c"><circle cx="302" cy="219" r="20"/><text x="302" y="225">7</text></g>
+                  <g class="attacker"><circle cx="539" cy="142" r="20"/><text x="539" y="148">3</text></g>
+                  <g class="attacker"><circle cx="225" cy="54" r="20"/><text x="225" y="60">5</text></g>
+                  <g class="attacker"><circle cx="231" cy="383" r="20"/><text x="231" y="389">6</text></g>
+                  <circle class="demo-ball" cx="326" cy="202" r="8" fill="#d8f676" stroke="#173e48" stroke-width="3"/>
+                </svg>
+                <span class="court-caption" data-i18n="courtCaption">Mugimendu bakoitzak bere zentzua.</span>
+              </div>
+              <div class="board-controls">
+                <button class="play-button" type="button" id="demo-play" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-play"></use></svg><span data-i18n="playAnimation">Ikusi jokaldia</span></button>
+                <div class="frames" aria-hidden="true"><span class="frame active">1</span><span class="frame">2</span><span class="frame">3</span></div>
+                <span class="animation-label" data-i18n="animationLabel">Pausoz pauso</span>
+              </div>
+            </div>
+            <div id="panel-play" class="demo-panel" role="tabpanel" aria-labelledby="tab-play" hidden>
+              <div class="demo-heading"><div><span class="micro-label" data-i18n="scoreLabel">MARKAGAILUA</span><h2 data-i18n="scoreTitle">Partida, zure esku.</h2></div><span class="demo-pill" data-i18n="secondHalf">2. zatia</span></div>
+              <div class="score-demo"><div class="score-clock">42:18</div><div class="score-teams"><div><span data-i18n="ourTeam">Zure taldea</span><strong>23</strong></div><span class="score-separator">:</span><div><span data-i18n="opponent">Aurkaria</span><strong>21</strong></div></div><div class="score-tools"><span><svg aria-hidden="true"><use href="#icon-goal"></use></svg><b data-i18n="goal">Gola</b></span><span><svg aria-hidden="true"><use href="#icon-target"></use></svg><b data-i18n="shot">Jaurtiketa</b></span><span><svg aria-hidden="true"><use href="#icon-card"></use></svg><b data-i18n="sanction">Zigorra</b></span></div></div>
+              <p class="demo-footnote" data-i18n="scoreNote">Golak, jaurtiketak eta zigorrak apuntatzeko, partidari begira jarraitzen duzun bitartean.</p>
+            </div>
+            <div id="panel-analyze" class="demo-panel" role="tabpanel" aria-labelledby="tab-analyze" hidden>
+              <div class="demo-heading"><div><span class="micro-label" data-i18n="statsLabel">ESTATISTIKAK ETA TXOSTENAK</span><h2 data-i18n="statsTitle">Zenbakien atzean, jokoa.</h2></div><svg class="heading-icon" aria-hidden="true"><use href="#icon-chart"></use></svg></div>
+              <div class="stats-demo"><div class="stats-summary"><div><span data-i18n="goalsLabel">Golak</span><strong>28</strong></div><div><span data-i18n="efficiencyLabel">Eraginkortasuna</span><strong>68<small>%</small></strong></div><div><span data-i18n="savesLabel">Geldiketak</span><strong>12</strong></div></div><p class="chart-title" data-i18n="shotDistribution">Golak, partidako tarteen arabera</p><div class="bar-chart" role="img" aria-label="Adibidezko golak 10 minutuko tarteetan: 4, 5, 3, 6, 5 eta 5" data-i18n-aria="chartLabel"><div style="--bar:57%"><span>4</span><i></i><small>0–10</small></div><div style="--bar:71%"><span>5</span><i></i><small>10–20</small></div><div style="--bar:43%"><span>3</span><i></i><small>20–30</small></div><div style="--bar:86%"><span>6</span><i></i><small>30–40</small></div><div style="--bar:71%"><span>5</span><i></i><small>40–50</small></div><div style="--bar:71%"><span>5</span><i></i><small>50–60</small></div></div></div>
+              <p class="demo-footnote" data-i18n="statsNote">Taldearen eta jokalarien bilakaera ulertzeko datuak eta partekatzeko PDF txostenak.</p>
+            </div>
+          </div>
+          <div class="visual-foot"><span class="small-cross" aria-hidden="true">+</span><span data-i18n="visualFoot">Ideia on batek joko ona merezi du.</span></div>
+        </div>
+      </section>
+      <div class="intro-bottom wrap"><span data-i18n="introBottom">Entrenatzailetik jokalarira. Arbeletik zelaira.</span><a href="#entrenatzaileak" data-i18n="discover">Ezagutu 7metro</a></div>
+  </div>
+
+      <section class="workflow-section section wrap" id="entrenatzaileak" aria-labelledby="workflow-title">
+        <div class="section-heading"><p class="eyebrow blue-eyebrow" data-i18n="coachEyebrow">ENTRENATZAILEENTZAT</p><h2 id="workflow-title" data-i18n="workflowTitle">Talde bat eramateak badu lana.<br>Egin egunerokoa errazago.</h2><p data-i18n="workflowLead">Astea planifikatzetik azken txistura arte, behar dituzun tresnak elkarren ondoan.</p></div>
+        <div class="workflow-grid">
+          <article class="workflow-card"><span class="feature-icon"><svg aria-hidden="true"><use href="#icon-calendar"></use></svg></span><h3 data-i18n="planTitle">Astea argi eduki.</h3><p data-i18n="planText">Bildu entrenamenduak eta partidak egutegian. Ezarri ohiko ordutegiak eta argitaratu asteko saioak modu errazean.</p><div class="mini-calendar" aria-hidden="true"><div class="calendar-days"><span data-i18n="mon">AL</span><span data-i18n="tue">AS</span><span data-i18n="wed">AZ</span><span data-i18n="thu">OG</span><span data-i18n="fri">OR</span><span data-i18n="sat">LR</span><span data-i18n="sun">IG</span></div><div class="calendar-dates"><span>12</span><span class="training-day">13</span><span>14</span><span class="training-day">15</span><span>16</span><span class="match-day">17</span><span>18</span></div><div class="calendar-key"><i></i><span data-i18n="training">Entrenamendua</span><i></i><span data-i18n="match">Partida</span></div></div></article>
+          <article class="workflow-card"><span class="feature-icon"><svg aria-hidden="true"><use href="#icon-board"></use></svg></span><h3 data-i18n="sessionTitle">Zure saioak, zure erara.</h3><p data-i18n="sessionText">Konbinatu ariketak, atseden tarteak eta aldi bereko lana. Gorde txantiloiak eta baloratu saioa zure irizpideekin.</p><div class="mini-session" aria-hidden="true"><div><span class="session-color warm"></span><span data-i18n="warmup">Beroketa</span><b>10′</b></div><div><span class="session-color"></span><span data-i18n="tacticalWork">Lan taktikoa</span><b>25′</b></div><div><span class="session-color cool"></span><span data-i18n="parallelWork">Atezainak + zelaikoak</span><b>20′</b></div><div class="session-rating"><span data-i18n="sessionRating">Saioaren balorazioa</span><span class="stars">★★★★<span>☆</span></span></div></div></article>
+          <article class="workflow-card"><span class="feature-icon"><svg aria-hidden="true"><use href="#icon-people"></use></svg></span><h3 data-i18n="callupTitle">Badakizu norekin kontatu.</h3><p data-i18n="callupText">Bidali deialdiak eta jaso jokalarien erantzunak. Ikusi laburpena eta pasa baieztatutako erantzunak asistentziara.</p><div class="mini-callup" aria-hidden="true"><div class="avatars"><span>AL</span><span>ML</span><span>IE</span><span>NA</span><span>+8</span></div><div class="response-summary"><div><strong>12</strong><span data-i18n="going">Banoa</span></div><div><strong>2</strong><span data-i18n="cantGo">Ezin dut</span></div><div><strong>1</strong><span data-i18n="unsure">Zalantza</span></div></div></div></article>
+        </div>
+      </section>
+
+      <section class="board-feature section" aria-labelledby="board-feature-title">
+        <div class="wrap board-feature-layout">
+          <div class="board-feature-copy"><p class="eyebrow blue-eyebrow" data-i18n="tacticsEyebrow">ZURE IDEIEI FORMA EMAN</p><h2 id="board-feature-title" data-i18n="tacticsTitle">Jokaldi bat.<br>Hamaika aukera.</h2><p data-i18n="tacticsLead">Azaldu lortu nahi duzuna. Sortu ariketak arbela taktikoan, eman mugimendua zure jokaldiei eta osatu zure ariketa bilduma.</p><ul class="check-list"><li data-i18n="tacticsBullet1">Jokalariak, ibilbideak eta lerro kurbatuak.</li><li data-i18n="tacticsBullet2">Animazioak, pausoz pauso.</li><li data-i18n="tacticsBullet3">Kategoriak, bideo estekak eta partekatutako ariketak.</li><li data-i18n="tacticsBullet4">Pantaila osoko arbela, mugikorrean ere.</li></ul><button class="text-link blue-link" type="button" id="show-board-demo" data-i18n="tryBoard">Ikusi arbelaren erakustaldia</button></div>
+          <div class="tactic-sheet"><div class="sheet-heading"><span class="sheet-symbol" aria-hidden="true"><svg><use href="#icon-board"></use></svg></span><div><span class="micro-label" data-i18n="exerciseLibrary">ZURE ARIKETA BILDUMA</span><h3 data-i18n="sampleExercise">Gurutzaketa eta jarraipena</h3></div></div><div class="sheet-court"><img src="assets/half-court.svg" width="1024" height="785" loading="lazy" alt="" aria-hidden="true"><svg viewBox="0 0 1024 785" role="img" aria-label="Gurutzaketa ariketa baten adibidea" data-i18n-aria="exerciseDiagram"><defs><marker id="sheet-tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#0044ee" stroke-width="1.7"/></marker></defs><g fill="none" stroke="#0044ee" stroke-width="5" marker-end="url(#sheet-tip)"><path d="M245 235Q445 180 558 383"/><path d="M745 235Q535 180 440 383"/></g><path d="M277 238L713 238" fill="none" stroke="#63718a" stroke-width="4" stroke-dasharray="12 12"/><g class="sheet-defender"><circle cx="410" cy="458" r="27"/><circle cx="605" cy="458" r="27"/></g><g class="sheet-attacker"><circle cx="235" cy="228" r="30"/><text x="235" y="238">9</text><circle cx="755" cy="228" r="30"/><text x="755" y="238">7</text><circle cx="507" cy="520" r="30"/><text x="507" y="530">3</text></g><circle cx="273" cy="201" r="12" fill="#d8f676" stroke="#060e1a" stroke-width="3"/></svg></div><div class="sheet-footer"><span class="sheet-tag" data-i18n="attack">Erasoa</span><span class="sheet-tag" data-i18n="decision">Erabaki hartzea</span><span class="sheet-example" data-i18n="example">Adibidea</span></div></div>
+        </div>
+      </section>
+
+      <section class="match-section section wrap" aria-labelledby="match-title"><div class="section-heading centered"><p class="eyebrow blue-eyebrow" data-i18n="matchEyebrow">PARTIDA EGUNA</p><h2 id="match-title" data-i18n="matchTitle">Bizi partida.<br>Gorde gertatzen dena.</h2><p data-i18n="matchLead">Markagailutik txostenera, partidaren informazioa erabilgarri.</p></div><div class="match-grid"><article><span class="feature-icon"><svg aria-hidden="true"><use href="#icon-whistle"></use></svg></span><h3 data-i18n="liveTitle">Zelaian, ukitu gutxi.</h3><p data-i18n="liveText">Denbora, golak, jaurtiketen kokapena eta zigorrak. Mugikorreko pantaila osoko markagailua, eskura.</p><button class="text-link blue-link demo-jump" type="button" data-jump="play" data-i18n="viewScore">Ikusi markagailua</button></article><article><span class="feature-icon"><svg aria-hidden="true"><use href="#icon-chart"></use></svg></span><h3 data-i18n="analysisTitle">Ondoren, ikuspegi osoa.</h3><p data-i18n="analysisText">Aztertu zure taldearen eta aurkariaren datuak, jokalarien rankinga eta jaurtiketen mapak. Partekatu partidaren txostena PDFan.</p><button class="text-link blue-link demo-jump" type="button" data-jump="analyze" data-i18n="viewStats">Ikusi estatistikak</button></article></div></section>
+
+      <section class="player-section section" id="jokalariak" aria-labelledby="player-title"><div class="wrap player-layout"><div class="player-visual"><div class="phone-shell"><div class="phone-top"><span>9:41</span><span class="phone-speaker"></span><span aria-hidden="true">▰</span></div><div class="phone-content"><div class="phone-greeting"><div><span data-i18n="playerGreeting">Kaixo, Ane</span><h3 data-i18n="playerWelcome">Prest hurrengorako?</h3></div><span class="player-avatar">A</span></div><span class="phone-section-label" data-i18n="nextTraining">HURRENGO ENTRENAMENDUA</span><div class="phone-event"><div class="phone-date"><strong>15</strong><span data-i18n="thursday">OSTEGUNA</span></div><h4 data-i18n="phoneEventTitle">Defentsatik erasora</h4><p><svg aria-hidden="true"><use href="#icon-clock"></use></svg>19:00 – 20:30</p><p><svg aria-hidden="true"><use href="#icon-pin"></use></svg><span data-i18n="sportsHall">Udal kiroldegia</span></p><div class="rsvp-preview" role="group" aria-label="Erantzunen adibidea" data-i18n-aria="rsvpLabel"><span class="selected"><svg aria-hidden="true"><use href="#icon-check"></use></svg><span data-i18n="going">Banoa</span></span><span data-i18n="cantGo">Ezin dut</span><span data-i18n="unsure">Zalantza</span></div><div class="response-confirmation"><svg aria-hidden="true"><use href="#icon-check"></use></svg><span data-i18n="responseRecorded">Zure erantzuna bidalita dago.</span></div></div><div class="phone-notice"><span class="notice-icon"><svg aria-hidden="true"><use href="#icon-bell"></use></svg></span><div><strong data-i18n="noticeTitle">Taldearen oharra</strong><p data-i18n="noticeText">Larunbateko hitzordua eguneratu da.</p></div></div><span class="phone-example" data-i18n="phoneExample">Jokalari ikuspegiaren adibidea</span></div><div class="phone-home-line"></div></div><div class="phone-decoration" aria-hidden="true">7m</div></div><div class="player-copy"><p class="eyebrow" data-i18n="playerEyebrow">JOKALARIENTZAT ERE BAI</p><h2 id="player-title" data-i18n="playerTitle">Talde bera.<br>Denok konektatuta.</h2><p data-i18n="playerLead">Jokalari bakoitzak bere tokia du 7metron. Hurrengo hitzorduak argi ikusteko eta erantzuna unean bertan bidaltzeko.</p><ul class="player-features"><li><svg aria-hidden="true"><use href="#icon-calendar"></use></svg><div><h3 data-i18n="playerCalendarTitle">Zure agenda, beti eskura.</h3><p data-i18n="playerCalendarText">Entrenamenduak, partidak eta deialdiak, egutegi berean.</p></div></li><li><svg aria-hidden="true"><use href="#icon-check"></use></svg><div><h3 data-i18n="playerResponseTitle">Banoa. Ezin dut. Zalantza.</h3><p data-i18n="playerResponseText">Erantzun azkar eta gehitu ohar bat behar duzunean.</p></div></li><li><svg aria-hidden="true"><use href="#icon-bell"></use></svg><div><h3 data-i18n="playerNoticeTitle">Azken aldaketen berri.</h3><p data-i18n="playerNoticeText">Taldearen oharrak eta jakinarazpenak, baimenak aktibatuta dituzunean.</p></div></li></ul><p class="player-stats-note" data-i18n="playerStatsNote">Eta zure estatistikak ere bai, entrenatzaileak sarbidea gaitzen badizu.</p></div></div></section>
+
+      <section class="connected-section section wrap" aria-labelledby="connected-title"><div class="section-heading"><p class="eyebrow blue-eyebrow" data-i18n="connectedEyebrow">LAN EGITEKO ZURE MODURA</p><h2 id="connected-title" data-i18n="connectedTitle">Zure lana ez da<br>gailu batean geratzen.</h2></div><div class="connected-grid"><article><svg aria-hidden="true"><use href="#icon-devices"></use></svg><h3 data-i18n="devicesTitle">Pantaila bakoitzean, eroso.</h3><p data-i18n="devicesText">Prestatu saioa ordenagailuan eta erabili zelaian mugikorretik. Instalatu 7metro hasierako pantailan, arakatzaileak aukera ematen badu.</p></article><article><svg aria-hidden="true"><use href="#icon-people"></use></svg><h3 data-i18n="sharingTitle">Entrenatzaile gehiago. Talde bera.</h3><p data-i18n="sharingText">Partekatu taldearen kudeaketa beste entrenatzaileekin, eta bidali ariketak edo entrenamenduak zure lagunei.</p></article><article><svg aria-hidden="true"><use href="#icon-cloud"></use></svg><h3 data-i18n="offlineTitle">Konexioa eten arren.</h3><p data-i18n="offlineText">Berreskuratu aurrez kargatutako edukia. Gorde konexiorik gabe onartutako entrenamendu eta partida eragiketak, gero sinkronizatzeko.</p></article></div></section>
+
+      <section class="faq-section section" id="galderak" aria-labelledby="faq-title"><div class="wrap faq-layout"><div><p class="eyebrow blue-eyebrow" data-i18n="faqEyebrow">HASIERAKO ZALANTZAK</p><h2 id="faq-title" data-i18n="faqTitle">Zelaian bezala,<br>gauzak argi.</h2></div><div class="faq-list"><details><summary data-i18n="faq1Q">Norentzat da 7metro?</summary><p data-i18n="faq1A">Eskubaloi entrenatzaileentzat eta haien taldeetako jokalarientzat. Entrenatzaileak saioak, ariketak, deialdiak eta partidak kudeatzen ditu; jokalariak bere hitzorduak ikusi eta deialdiei erantzun diezaieke.</p></details><details><summary data-i18n="faq2Q">Zerbait deskargatu behar dut?</summary><p data-i18n="faq2A">Arakatzailetik erabil dezakezu zuzenean. Gailu eta arakatzaile bateragarrietan hasierako pantailan instalatzeko aukera ere badago, entrenatzaile zein jokalari moduan.</p></details><details><summary data-i18n="faq3Q">Nola sartzen dira jokalariak?</summary><p data-i18n="faq3A">Entrenatzaileak jokalariaren kontua taldeko fitxarekin lotzeko gonbidapena prestatzen du. Kontua lotuta, jokalariak bere taldea, agenda eta deialdiak ikus ditzake jokalari moduan.</p></details><details><summary data-i18n="faq4Q">Beste entrenatzaile batekin lan egin dezaket?</summary><p data-i18n="faq4A">Bai. Zure lagun gisa onartutako erabiltzaileei talderako gonbidapena bidal diezaiekezu. Partekatutako taldean entrenamenduak eta haietako ariketak ikusteko aukera dute, dagozkien baimenen arabera.</p></details><details><summary data-i18n="faq5Q">Zer gertatzen da internetik gabe?</summary><p data-i18n="faq5A">Aurrez kargatutako zenbait eduki ikus ditzakezu, eta aplikazioak onartutako entrenamendu eta partida eragiketak ilaran gorde ditzake. Ezaugarri guztiek ez dute konexiorik gabe funtzionatzen; sinkronizazioa aplikazioa irekita eta konexioa berreskuratuta egiten da.</p></details><details><summary data-i18n="faq6Q">Zein hizkuntzatan erabil daiteke?</summary><p data-i18n="faq6A">Euskaraz eta gaztelaniaz. Hizkuntza eta itxura aplikaziotik bertatik alda ditzakezu, entrenatzaile zein jokalari moduan.</p></details></div></div></section>
+
+      <section class="feedback-section section wrap" id="iritzia" aria-labelledby="feedback-title">
+        <div class="feedback-layout">
+          <div class="feedback-copy">
+            <p class="eyebrow blue-eyebrow" data-i18n="feedbackEyebrow">7METRO HOBETZEN LAGUNDU</p>
+            <h2 id="feedback-title" data-i18n="feedbackTitle">Zer hobetu<br>nahi zenuke?</h2>
+            <p data-i18n="feedbackLead">Ideia bat bururatu zaizu? Zerbait ez dabil espero bezala? Kontaiguzu eta lagundu 7metro hobetzen.</p>
+            <div class="feedback-privacy"><svg aria-hidden="true"><use href="#icon-message"></use></svg><p data-i18n="feedbackPrivacy">Mezuak ez dira publikoak. Emaila uztea aukerakoa da, zurekin harremanetan jartzeko.</p></div>
+          </div>
+          <form id="feedback-form" class="feedback-form" action="api/feedback" method="post" aria-describedby="feedback-mode">
+            <fieldset class="feedback-kind"><legend data-i18n="feedbackKind">Zer utzi nahi duzu?</legend><div class="feedback-kind-options">
+              <label><input type="radio" name="kind" value="improvement" checked required><span><svg aria-hidden="true"><use href="#icon-idea"></use></svg><span data-i18n="feedbackImprovement">Hobekuntza bat</span></span></label>
+              <label><input type="radio" name="kind" value="complaint" required><span><svg aria-hidden="true"><use href="#icon-message"></use></svg><span data-i18n="feedbackComplaint">Kexa bat</span></span></label>
+            </div></fieldset>
+            <div class="feedback-field"><label for="feedback-subject" data-i18n="feedbackSubject">Gaia</label><input id="feedback-subject" name="subject" type="text" minlength="3" maxlength="120" required autocomplete="off" placeholder="Adibidez: entrenamenduen egutegia" data-i18n-placeholder="feedbackSubjectPlaceholder"></div>
+            <div class="feedback-field"><label for="feedback-message" data-i18n="feedbackMessage">Zure mezua</label><textarea id="feedback-message" name="message" rows="5" minlength="10" maxlength="3000" required placeholder="Azaldu zer hobetuko zenukeen edo zer arazo izan duzun." data-i18n-placeholder="feedbackMessagePlaceholder" aria-describedby="feedback-message-help"></textarea><div class="feedback-message-meta"><p id="feedback-message-help" data-i18n="feedbackMessageHelp">Arazo bat bada, esan zein ataletan eta zer gertatu den.</p><span id="feedback-count">0 / 3000</span></div></div>
+            <div class="feedback-field"><label for="feedback-email"><span data-i18n="feedbackEmail">Emaila</span><span class="optional-label" data-i18n="feedbackOptional">aukerakoa</span></label><input id="feedback-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="zure@emaila.eus" data-i18n-placeholder="feedbackEmailPlaceholder"></div>
+            <div class="feedback-honeypot" aria-hidden="true"><label for="feedback-website">Website</label><input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <p class="feedback-mode" id="feedback-mode" data-i18n="feedbackLocalNotice">Tokiko aurrebista honetan bidalitako mezuak ordenagailu honetan gordetzen dira.</p>
+            <div class="feedback-submit-row"><button class="button button-primary" type="submit" id="feedback-submit"><span data-i18n="feedbackSubmit">Bidali mezua</span></button><span class="feedback-required" data-i18n="feedbackRequired">Emaila izan ezik, eremu guztiak bete.</span></div>
+            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+            <noscript><p class="feedback-status">Formularioa erabiltzeko JavaScript aktibatu behar da. / Activa JavaScript para usar el formulario.</p></noscript>
+          </form>
+        </div>
+      </section>
+
+      <section class="closing-section"><div class="wrap closing-inner"><p class="eyebrow" data-i18n="closingEyebrow">HURRENGO SAIOA HEMEN HASTEN DA</p><h2 data-i18n="closingTitle">Gutxiago antolatzen.<br>Gehiago entrenatzen.</h2><p data-i18n="closingLead">Zure eskubaloia, leku bakarrean.</p><a class="button button-white" href="https://7-metro.com/" data-i18n="closingCta">Ireki 7metro</a><div class="closing-court" aria-hidden="true"><span></span><span></span><span></span></div></div></section>
+    </main>
+    <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#hasiera" aria-label="7metro · Hasiera" data-i18n-aria="homeLabel"><img src="assets/logo-light.png" width="415" height="314" loading="lazy" alt="7metro"></a><p data-i18n="footerTagline">Eskubaloia, zure erara.</p><div class="footer-links"><a href="#iritzia" data-i18n="navFeedback">Zure iritzia</a><a href="#galderak" data-i18n="navFaq">Galderak</a><a href="https://7-metro.com/" data-i18n="openApp">Ireki aplikazioa</a></div><small>© <span id="copyright-year">2026</span> 7metro. <span data-i18n="copyright">Eskubide guztiak erreserbatuta.</span></small></div></footer>
+
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M7 15h2m4 0h4m-10 3h4"/></symbol>
+    <symbol id="icon-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="16" r="1.5"/><path d="M8 16c0-5 8-3 8-8m-3 2 3-3 2 3"/></symbol>
+    <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5"/></symbol>
+    <symbol id="icon-whistle" viewBox="0 0 24 24"><path d="m11 7 9-2 2 5-7 3a6 6 0 1 1-4-6Z"/><circle cx="8" cy="13" r="2"/><path d="m18 2 1-1m3 2h1"/></symbol>
+    <symbol id="icon-devices" viewBox="0 0 24 24"><path d="M13 17H3V4h17v4M7 21h6m-3-4v4"/><rect x="15" y="10" width="7" height="12" rx="1.5"/><path d="M18 19h1"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="icon-goal" viewBox="0 0 24 24"><path d="M3 20V5h18v15M3 10h18M3 15h18M8 5v15m8-15v15"/><circle cx="12" cy="17" r="4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+    <symbol id="icon-card" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4m-4 4h4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5Zm5 3a3 3 0 0 0 6 0M12 1v2"/></symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M7 18H6a4 4 0 0 1-1-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10h-1m-5-5v9m-3-6 3-3 3 3"/></symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/><path d="M7 8h9m-9 5h6"/></symbol>
+    <symbol id="icon-idea" viewBox="0 0 24 24"><path d="M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7Zm1 4h6m-5 3h4m-2-7v-5l-2-2m2 2 2-2"/></symbol>
+  </defs></svg>
+</body>
+</html>

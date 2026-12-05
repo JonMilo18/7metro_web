@@ -1,0 +1,62 @@
+7METRO — AURKEZPEN ORRIA (TOKIKO ZIRRIBORROA)
+
+Aplikazioaren domeinu nagusia: https://7-metro.com/
+Aurkezpeneko aplikazioa irekitzeko botoiek helbide hori erabiltzen dute.
+
+Irekitzeko: sakatu bi aldiz karpeta honetako index.html fitxategia.
+Aurkezpena ikusteko ez du instalaziorik edo konturik behar.
+
+HOBEKUNTZAK ETA KEXAK
+"Zure iritzia" atalean hobekuntza edo kexa aukeratu, gaia eta mezua idatzi,
+eta aukeran emaila utz daiteke. Mezuak ez dira publikoak.
+
+Bidalketa lokalean probatzeko, sakatu HASI-AURREBISTA.cmd fitxategia eta ireki:
+  http://127.0.0.1:8765/#iritzia
+Bestela, proiektuaren karpeta nagusitik:
+  node aurkezpena/server.mjs
+Node.js 24 behar du; ez du npm install behar. Ctrl+C-rekin gelditzen da.
+
+Tokiko mezuak aurkezpena/.data/feedback.sqlite fitxategian gordetzen dira,
+zerbitzaria berrabiarazi arren. Tokiko aurrebistako bidalketak ez dira
+ekoizpeneko zerbitzura bidaltzen. HTML fitxategia zuzenean irekiz gero,
+formularioak tokiko aurrebista irekitzeko eskatzen du, bidalketa itxuratu gabe.
+
+Jasotako mezuak CSV gisa ikusteko, proiektuaren karpeta nagusitik:
+  node aurkezpena/export-feedback.mjs
+Ondoren ireki aurkezpena/.data/mezuak.csv. Fitxategi hau ez da publikoa.
+
+PROBAK ETA ETORKIZUNEKO HOSTINGA
+  node --test aurkezpena/tests/*.test.mjs
+  node aurkezpena/build.mjs
+Bigarren komandoak fitxategi publikoak dist/ karpetan prestatzen ditu soilik;
+ez du ezer igotzen. Datu-basea, gakoak eta zerbitzariaren kodea kanpoan uzten ditu.
+
+Cloudflaren aurrerago argitaratzeko worker.mjs eta wrangler.example.toml
+txantiloia prest daude. FEEDBACK_DB izeneko D1 lotura, SQL migrazioa eta
+FEEDBACK_RATE_SECRET sekretua konfiguratu beharko dira. Ez da loturarik,
+zerbitzurik edo datu-baserik sortu hodeian. Ez erabili Pythonen zerbitzari
+generikoa karpeta hau publikoki zerbitzatzeko: Nodeko aurrebistak eta build-ak
+fitxategi publikoen zerrenda esplizitua erabiltzen dute.
+
+Euskaraz eta gaztelaniaz erabil daiteke (EU / ES).
+Goiko Prestatu / Jokatu / Aztertu fitxek adibidezko ikuspegiak erakusten dituzte.
+Arbelaren "Ikusi jokaldia" botoiak adibidezko animazioa martxan jartzen du.
+"Ireki aplikazioa" botoiek une honetan argitaratutako 7metro aplikazioa irekitzen dute.
+
+Karpeta hau autonomoa da: logoen eta zelaiaren kopiak assets/ barruan daude.
+Ez da aplikazioaren nabigazioa, service worker-a edo argitalpen-fluxua aldatu.
+Ez da web-orri hau igo edo argitaratu. Ez da Stripe edo ordainketa planik gehitu.
+Oraingoz bilatzaileen indexazioa desgaituta dago (noindex, nofollow).
+
+Fitxategiak:
+  index.html  — edukia
+  styles.css  — diseinua eta mugikorreko moldaketak
+  main.js     — hizkuntzak, mugikorreko menua eta erakustaldia
+  assets/     — 7metroren irudiak
+  server.mjs  — tokiko aurrebista eta mezuen APIa (localhost soilik)
+  backend/    — balidazioa, bidalketa-mugak eta datu-basearen eskema
+  worker.mjs  — Cloudflarerako egokigailua, argitaratu gabe
+
+Dokumentazio teknikoa:
+https://developers.cloudflare.com/workers/static-assets/binding/
+https://developers.cloudflare.com/d1/worker-api/prepared-statements/

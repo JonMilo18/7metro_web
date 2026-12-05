@@ -1,0 +1,21 @@
+# Tokiko txantiloia soilik. Ez da hedapenik konfiguratu edo egin.
+# Copy to wrangler.toml only when preparing the separate presentation site for hosting.
+name = "7metro-aurkezpena"
+main = "worker.mjs"
+compatibility_date = "2026-12-05"
+
+[build]
+command = "node build.mjs"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "7metro-feedback"
+database_id = "9e14d77a-116d-47ae-bbbd-f619596c0d38"
+migrations_dir = "backend/migrations"
+
+# FEEDBACK_RATE_SECRET must be set as a secret (at least 32 characters).
